@@ -1,0 +1,138 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Spar",
+  "scopeName": "source.spar",
+  "fileTypes": ["spar"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#boolean_constants" },
+    { "include": "#function_declarations" },
+    { "include": "#keywords" },
+    { "include": "#types" },
+    { "include": "#function_calls" },
+    { "include": "#sections" },
+    { "include": "#numbers" },
+    { "include": "#scope_operator" },
+    { "include": "#operators" },
+    { "include": "#identifiers" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "include": "#block_comment" },
+        { "include": "#line_comment" }
+      ]
+    },
+    "block_comment": {
+      "name": "comment.block.spar",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        { "include": "#block_comment" }
+      ]
+    },
+    "line_comment": {
+      "name": "comment.line.double-slash.spar",
+      "match": "//.*$"
+    },
+    "strings": {
+      "name": "string.quoted.double.spar",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "meta.embedded.expression.spar",
+          "begin": "\\$\\{",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.template-expression.begin.spar" }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.template-expression.end.spar" }
+          },
+          "patterns": [{ "include": "$self" }]
+        },
+        {
+          "name": "constant.character.escape.spar",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "boolean_constants": {
+      "name": "constant.language.boolean.spar",
+      "match": "\\b(true|false)\\b"
+    },
+    "function_declarations": {
+      "comment": "Match 'function name(' — gives function name entity.name.function color",
+      "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+      "captures": {
+        "1": { "name": "keyword.declaration.function.spar" },
+        "2": { "name": "entity.name.function.spar" }
+      }
+    },
+    "function_calls": {
+      "comment": "Match 'name(' — gives called name entity.name.function color",
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()",
+      "captures": {
+        "1": { "name": "entity.name.function.spar" }
+      }
+    },
+    "keywords": {
+      "name": "keyword.control.spar",
+      "match": "\\b(var|export|import|dynamic|as|private|if|else|for|in|return)\\b"
+    },
+    "types": {
+      "name": "storage.type.spar",
+      "match": "\\b(int|float|str|bool|section)\\b"
+    },
+    "sections": {
+      "name": "entity.name.section.spar",
+      "match": "(?<=\\[)[a-zA-Z_][a-zA-Z0-9_.]*(?=\\])"
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.float.spar",
+          "match": "\\b[0-9]+\\.[0-9]+\\b"
+        },
+        {
+          "name": "constant.numeric.integer.spar",
+          "match": "\\b[0-9]+\\b"
+        }
+      ]
+    },
+    "scope_operator": {
+      "name": "keyword.operator.scope.spar",
+      "match": "::"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.null-coalesce.spar",
+          "match": "\\?\\?"
+        },
+        {
+          "name": "keyword.operator.optional.spar",
+          "match": "\\?"
+        },
+        {
+          "name": "keyword.operator.spread.spar",
+          "match": "\\.\\.\\."
+        },
+        {
+          "name": "keyword.operator.assignment.spar",
+          "match": "(?<![=!<>])=(?!=)"
+        },
+        {
+          "name": "punctuation.separator.spar",
+          "match": "[;,]"
+        }
+      ]
+    },
+    "identifiers": {
+      "name": "variable.other.spar",
+      "match": "[a-zA-Z_][a-zA-Z0-9_]*"
+    }
+  }
+}

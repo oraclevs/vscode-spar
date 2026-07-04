@@ -1,0 +1,20 @@
+# Changelog
+
+## [0.1.0] — 2026-07-04
+
+Initial release.
+
+### Added
+
+- TextMate grammar for `.spar` files with full language coverage: variables, sections, types, operators, string interpolation, block and line comments, imports, schema declarations
+- Syntax highlighting via `contributes.languages` and `contributes.grammars`
+- File icon for `.spar` files (anchor motif) using `languages[].icon` — works alongside any active icon theme without replacing it
+- LSP client connecting to `spar-ls` over stdio
+- Real-time diagnostics (lex, parse, resolve, type-check errors)
+- Hover documentation for variables, sections, fields, and import aliases
+- Completions triggered on `::`
+- Semantic token coloring for functions, variables, parameters, properties, and namespaces
+- Format Document command (via `spar-ls` formatting provider)
+- `Spar: Check File` command — runs `spar check` and shows output in the Spar output channel
+- `Spar: Emit JSON` command — runs `spar emit` and opens the result as a JSON document
+- `spar.serverPath` configuration setting for non-PATH binary locations

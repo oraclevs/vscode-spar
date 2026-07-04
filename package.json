@@ -1,0 +1,96 @@
+{
+  "name": "vscode-spar",
+  "displayName": "Spar Language Support",
+  "description": "Syntax highlighting, diagnostics, hover, and completions for .spar files",
+  "version": "0.1.0",
+  "publisher": "spar-lang",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oraclevs/vscode-spar.git"
+  },
+  "homepage": "https://github.com/oraclevs/spar",
+  "bugs": {
+    "url": "https://github.com/oraclevs/vscode-spar/issues"
+  },
+  "icon": "icons/spar-marketplace.png",
+  "keywords": [
+    "spar",
+    "configuration",
+    "config",
+    "typed",
+    "json",
+    "language",
+    "lsp"
+  ],
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages"],
+  "activationEvents": ["onLanguage:spar"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "spar",
+        "aliases": ["Spar", "spar"],
+        "extensions": [".spar"],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/spar-file.svg",
+          "dark":  "./icons/spar-file.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "spar",
+        "scopeName": "source.spar",
+        "path": "./syntaxes/spar.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "spar.checkFile",
+        "title": "Spar: Check File"
+      },
+      {
+        "command": "spar.emitJson",
+        "title": "Spar: Emit JSON"
+      }
+    ],
+    "configuration": {
+      "title": "Spar",
+      "properties": {
+        "spar.serverPath": {
+          "type": "string",
+          "default": "spar-ls",
+          "description": "Absolute path to the spar-ls binary, or 'spar-ls' to use PATH."
+        }
+      }
+    },
+    "semanticTokenScopes": [
+      {
+        "scopes": {
+          "function":  ["entity.name.function.spar"],
+          "variable":  ["variable.other.spar"],
+          "parameter": ["variable.parameter.spar"],
+          "property":  ["variable.other.property.spar"],
+          "namespace": ["entity.name.namespace.spar"]
+        }
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^18.0.0",
+    "typescript": "^5.0.0",
+    "esbuild": "^0.20.0"
+  },
+  "scripts": {
+    "build":             "node esbuild.js",
+    "watch":             "node esbuild.js --watch",
+    "vscode:prepublish": "node esbuild.js --production"
+  }
+}
