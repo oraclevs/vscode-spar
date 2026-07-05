@@ -1,18 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Background rounded rect -->
-  <rect width="32" height="32" rx="5" ry="5" fill="#1a2332"/>
-
-  <!-- Anchor shape (spar = sailing pole) -->
-  <!-- Top ring -->
-  <circle cx="16" cy="9" r="3" fill="none" stroke="#4ecdc4" stroke-width="2"/>
-  <!-- Vertical staff -->
-  <line x1="16" y1="12" x2="16" y2="26" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-  <!-- Crossbar -->
-  <line x1="10" y1="15" x2="22" y2="15" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-  <!-- Left fluke -->
-  <path d="M10,22 Q8,26 10,27" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-  <!-- Right fluke -->
-  <path d="M22,22 Q24,26 22,27" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
-  <!-- Bottom arc connecting flukes -->
-  <path d="M10,27 Q16,30 22,27" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+  <rect width="32" height="32" rx="6" fill="#0F172A"/>
+  <g stroke="#22C55E" fill="none" stroke-linecap="round">
+    <line x1="16" y1="6" x2="16" y2="26" stroke-width="3.2"/>
+    <line x1="16" y1="7.5" x2="8" y2="25" stroke-width="2.1"/>
+    <line x1="16" y1="7.5" x2="24" y2="25" stroke-width="2.1"/>
+    <line x1="7.5" y1="25" x2="24.5" y2="25" stroke-width="2.1"/>
+  </g>
 </svg>
