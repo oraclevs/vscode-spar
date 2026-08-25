@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## [0.1.1] — 2026-08-25
 
 ### Added
 
 - TextMate grammar coverage for Spar v2 syntax: `type`/`Schema`/`SchemaFrom` declarations, `self::` references, `import type {...} from`, `import asPartOf`, the `->` type-binding/return-type arrow, and comparison/logical operators (`== != < > <= >= && || !`) — none of these were highlighted at all before
+- `type` semantic token scope mapping, matching the new TYPE token spar-ls now emits for type declarations, `-> TypeName` bindings, and Schema/SchemaFrom names
 
 ## [0.1.0] — 2026-07-04
 
