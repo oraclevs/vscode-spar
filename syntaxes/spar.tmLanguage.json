@@ -8,6 +8,7 @@
     { "include": "#strings" },
     { "include": "#boolean_constants" },
     { "include": "#function_declarations" },
+    { "include": "#contextual_keywords" },
     { "include": "#keywords" },
     { "include": "#types" },
     { "include": "#function_calls" },
@@ -82,6 +83,52 @@
       "name": "keyword.control.spar",
       "match": "\\b(var|export|import|dynamic|as|private|if|else|for|in|return)\\b"
     },
+    "contextual_keywords": {
+      "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions — matched by what follows/precedes, same discipline the parser itself uses.",
+      "patterns": [
+        {
+          "comment": "'type [Name]{...}' / 'export type [Name]{...}' declarations",
+          "name": "keyword.declaration.type.spar",
+          "match": "\\btype\\b(?=\\s*\\[)"
+        },
+        {
+          "comment": "'Schema [Name]{...}' / 'Schema? [Name]{...}' declarations",
+          "name": "keyword.declaration.type.spar",
+          "match": "\\bSchema\\b(?=\\s*[\\[?])"
+        },
+        {
+          "comment": "'SchemaFrom [Name, Type];' / 'SchemaFrom? [Name, Type];'",
+          "name": "keyword.declaration.type.spar",
+          "match": "\\bSchemaFrom\\b(?=\\s*[\\[?])"
+        },
+        {
+          "comment": "'import asPartOf \"path\";'",
+          "match": "\\b(import)\\s+(asPartOf)\\b",
+          "captures": {
+            "1": { "name": "keyword.control.spar" },
+            "2": { "name": "keyword.control.import.spar" }
+          }
+        },
+        {
+          "comment": "'import type { A, B } from \"path\";' — the type-selective import form",
+          "match": "\\b(import)\\s+(type)\\b",
+          "captures": {
+            "1": { "name": "keyword.control.spar" },
+            "2": { "name": "keyword.declaration.type.spar" }
+          }
+        },
+        {
+          "comment": "'import { A, B } from \"path\";' / 'import type { A } from \"path\";'",
+          "name": "keyword.control.import.spar",
+          "match": "\\bfrom\\b(?=\\s*\")"
+        },
+        {
+          "comment": "'self::field' — self-reference inside a section's own field values",
+          "name": "variable.language.self.spar",
+          "match": "\\bself\\b(?=\\s*::)"
+        }
+      ]
+    },
     "types": {
       "name": "storage.type.spar",
       "match": "\\b(int|float|str|bool|section)\\b"
@@ -109,6 +156,11 @@
     "operators": {
       "patterns": [
         {
+          "name": "keyword.operator.arrow.spar",
+          "comment": "Function return types AND a section's '-> TypeName' binding",
+          "match": "->"
+        },
+        {
           "name": "keyword.operator.null-coalesce.spar",
           "match": "\\?\\?"
         },
@@ -119,6 +171,14 @@
         {
           "name": "keyword.operator.spread.spar",
           "match": "\\.\\.\\."
+        },
+        {
+          "name": "keyword.operator.comparison.spar",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.logical.spar",
+          "match": "&&|\\|\\||!"
         },
         {
           "name": "keyword.operator.assignment.spar",
