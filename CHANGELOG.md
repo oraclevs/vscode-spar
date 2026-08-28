@@ -25,3 +25,8 @@ Initial release.
 - `Spar: Check File` command — runs `spar check` and shows output in the Spar output channel
 - `Spar: Emit JSON` command — runs `spar emit` and opens the result as a JSON document
 - `spar.serverPath` configuration setting for non-PATH binary locations
+# 0.2.0
+
+- Added go-to-definition across local declarations and imported Spar files.
+- Added inferred expression types and section container details to hover.
+- Refined semantic and TextMate highlighting for keywords, types, sections, functions, and parameters.

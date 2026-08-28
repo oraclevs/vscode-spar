@@ -8,6 +8,7 @@
     { "include": "#strings" },
     { "include": "#boolean_constants" },
     { "include": "#function_declarations" },
+    { "include": "#type_declarations" },
     { "include": "#contextual_keywords" },
     { "include": "#keywords" },
     { "include": "#types" },
@@ -79,6 +80,15 @@
         "1": { "name": "entity.name.function.spar" }
       }
     },
+    "type_declarations": {
+      "comment": "Type and schema declaration names use the standard entity.name.type scope.",
+      "match": "\\b(type|Schema|SchemaFrom)\\??\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)",
+      "captures": {
+        "1": { "name": "keyword.declaration.type.spar" },
+        "2": { "name": "punctuation.definition.type.begin.spar" },
+        "3": { "name": "entity.name.type.spar" }
+      }
+    },
     "keywords": {
       "name": "keyword.control.spar",
       "match": "\\b(var|export|import|dynamic|as|private|if|else|for|in|return)\\b"
@@ -130,11 +140,11 @@
       ]
     },
     "types": {
-      "name": "storage.type.spar",
+      "name": "support.type.builtin.spar",
       "match": "\\b(int|float|str|bool|section)\\b"
     },
     "sections": {
-      "name": "entity.name.section.spar",
+      "name": "entity.name.namespace.spar",
       "match": "(?<=\\[)[a-zA-Z_][a-zA-Z0-9_.]*(?=\\])"
     },
     "numbers": {
