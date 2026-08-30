@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Config Language",
   "description": "Syntax highlighting, diagnostics, hover, and completions for .spar files",
-  "version": "0.2.0",
+  "version": "0.2.7",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
@@ -107,6 +107,12 @@
           ],
           "type.declaration": [
             "entity.name.type.spar"
+          ],
+          "enum": [
+            "entity.name.type.enum.spar"
+          ],
+          "functionGroup": [
+            "entity.name.namespace.function-group.spar"
           ]
         }
       }

@@ -1,5 +1,56 @@
 # Changelog
 
+## [0.2.7] — 2026-08-30
+
+### Changed
+
+- The `os` task-metadata field is no longer highlighted (`os: [...]` is being replaced by OS-conditional `run` blocks in the language)
+- `run` blocks now support an optional OS label — `run windows { ... }`, `run linux { ... }`, `run macos { ... }` — highlighted with its own scope (`entity.name.tag.os.spar`), distinct from the `run` keyword itself; bare `run { ... }` blocks are unaffected
+
+## [0.2.6] — 2026-08-30
+
+### Fixed
+
+- User-declared type, enum, and function-group names now keep distinct semantic colors at reference sites, including type annotations, `->` section bindings, `Name::member` value expressions, and selective import lists; TextMate fallbacks cover the syntactically unambiguous local reference forms before `spar-ls` finishes analysis
+
+## [0.2.5] — 2026-08-30
+
+### Changed
+
+- The environment-loading file pragma is now `@LoadEnv`, with string highlighting for its optional custom path argument, as in `@LoadEnv(".env.production")`
+
+## [0.2.4] — 2026-08-30
+
+### Fixed
+
+- `#{...}` was still swallowed as flat, uncolored bash string content whenever it appeared inside a `"..."` string (the overwhelmingly common case — e.g. `"#{KUDICALL_RO_PASSWORD:-}"`) — its grammar rule was only reachable at the top level of a `run { }` block, never inside bash's own nested string rule. There was already a working `injections` block in the grammar handling this exact problem for `${...}` (added previously, easy to miss); `#{...}` just needed to be added to the same injection. Verified with the tokenizer harness: `#{...}` now gets its own scope at any nesting depth, matching `${...}`'s behavior
+
+## [0.2.3] — 2026-08-30
+
+### Fixed
+
+- 0.2.2's `$(...)` grammar rule (`meta.embedded.expression.subshell.spar`) never actually fired — verified with a real TextMate tokenizer, not just visual inspection. VS Code's bundled bash grammar already claims and colors `$(...)` on its own (`meta.scope.subshell` / `punctuation.definition.subshell.single.shell`) in every context tested (bare, inside an assignment, inside a string), so the Spar-side rule was dead code sitting behind it. Removed the rule; the README's color-customization snippet now targets bash's real scope instead, which is what actually renders
+
+## [0.2.2] — 2026-08-30
+
+### Added
+
+- `#{...}` (the shell-escape form of `${...}`, used to write a literal `${VAR}` that bash resolves at runtime instead of Spar) now has its own grammar rule — previously unscoped, so bash's grammar read the leading `#` as a comment and everything after it disappeared
+- README documents the three interpolation forms (`${...}`, `#{...}`, `$(...)`) and includes a `tokenColorCustomizations` snippet to pin them to a fixed color set regardless of the active theme
+
+## [0.2.1] — 2026-08-30
+
+### Added
+
+- TextMate grammar coverage for `task [Name](params) { ... }` declarations: the task keyword/name, parameter lists (including `*variadic` and `= default`), metadata fields (`description`, `default`, `quiet`, `private`, `group`, `confirm`, `os`, `dependsOn`, `cwd`, `shell`, `env`, `run`), and `@LoadEnv`/`@SchemaFile` pragmas
+- `run { ... }` blocks now get real shell syntax highlighting via a `source.shell` grammar injection, with `${...}` interpolation still highlighted as a Spar expression island inside it
+- Grammar coverage for `enum`/`functionGroup` declarations, previously unscoped
+- `spar-ls` task-awareness: field/parameter/`dependsOn` completions inside `task` bodies, hover on task names and parameters, distinct semantic-token colors for tasks vs. ordinary sections/functions, and cross-file Find All References
+
+### Fixed
+
+- The extension now falls back to common install locations (`~/.cargo/bin`, `/usr/local/bin`, `/opt/homebrew/bin`) when locating the `spar`/`spar-ls` binaries, since GUI-launched VS Code often doesn't inherit a shell's PATH
+
 ## [0.1.1] — 2026-08-25
 
 ### Added
