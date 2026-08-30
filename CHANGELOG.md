@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.8] — 2026-08-30
+
+### Fixed
+
+- `dependsOn: [Icons, Splash]` — the first entry in a `dependsOn` list (or any bracketed identifier list) was misclassified as a type reference, coloring it differently from the rest of the list. A too-broad heuristic ("PascalCase identifier after a colon is a type annotation") didn't exclude `dependsOn`'s list of bare task-name references. Verified with a real tokenizer that both the fixed case and the legitimate type-annotation cases the heuristic was built for (`field: TypeName;`, `field?: [TypeName];`, `-> TypeName`) still work correctly
+
 ## [0.2.7] — 2026-08-30
 
 ### Changed

@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Config Language",
   "description": "Syntax highlighting, diagnostics, hover, and completions for .spar files",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
