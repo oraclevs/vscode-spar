@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Config Language",
   "description": "Syntax highlighting, diagnostics, hover, and completions for .spar files",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
@@ -78,6 +78,28 @@
         }
       }
     },
+    "semanticTokenTypes": [
+      {
+        "id": "section",
+        "superType": "namespace",
+        "description": "A Spar [Section] declaration or reference."
+      },
+      {
+        "id": "task",
+        "superType": "function",
+        "description": "A task [Name] declaration or a dependsOn reference to one."
+      },
+      {
+        "id": "taskField",
+        "superType": "property",
+        "description": "A task metadata field label (description, quiet, dependsOn, ...)."
+      },
+      {
+        "id": "functionGroup",
+        "superType": "namespace",
+        "description": "A functionGroup Name declaration or reference."
+      }
+    ],
     "semanticTokenScopes": [
       {
         "scopes": {
@@ -113,6 +135,12 @@
           ],
           "functionGroup": [
             "entity.name.namespace.function-group.spar"
+          ],
+          "task": [
+            "entity.name.namespace.task.spar"
+          ],
+          "taskField": [
+            "support.type.property-name.task.spar"
           ]
         }
       }

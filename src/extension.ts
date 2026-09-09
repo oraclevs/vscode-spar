@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import * as cp from 'child_process';
 import * as vscode from 'vscode';
@@ -10,6 +12,66 @@ import {
 
 let client: LanguageClient | undefined;
 
+// Fallback install locations to check when a binary isn't found on PATH.
+// GUI-launched VS Code often doesn't inherit the shell's PATH (e.g. it
+// doesn't source .zshrc/.bashrc), so a `cargo install`-only binary in
+// ~/.cargo/bin can be invisible to the extension even though it's on the
+// user's PATH in every terminal.
+function fallbackDirs(): string[] {
+    return [
+        path.join(os.homedir(), '.cargo', 'bin'),
+        '/usr/local/bin',
+        '/opt/homebrew/bin',
+        '/usr/bin',
+    ];
+}
+
+function isExecutableFile(candidate: string): boolean {
+    try {
+        const stat = fs.statSync(candidate);
+        return stat.isFile();
+    } catch {
+        return false;
+    }
+}
+
+function existsOnPath(name: string): boolean {
+    const pathEnv = process.env.PATH || '';
+    const exeName = process.platform === 'win32' && !name.endsWith('.exe') ? `${name}.exe` : name;
+    for (const dir of pathEnv.split(path.delimiter)) {
+        if (dir && isExecutableFile(path.join(dir, exeName))) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Resolve a binary name/path to something we're confident will spawn.
+ * - An absolute configured path is trusted as-is (existence is checked by
+ *   the caller so it can surface a clear error).
+ * - A bare name found on PATH is returned as-is (relies on normal PATH
+ *   resolution at spawn time).
+ * - Otherwise falls back to common install directories cargo/rustup use.
+ * - If nothing matches, returns the original name so the OS error message
+ *   is at least the familiar one.
+ */
+function resolveBinary(configured: string, exeName: string): string {
+    if (path.isAbsolute(configured)) {
+        return configured;
+    }
+    if (existsOnPath(configured)) {
+        return configured;
+    }
+    for (const dir of fallbackDirs()) {
+        const candidate = path.join(dir, exeName);
+        if (isExecutableFile(candidate)) {
+            return candidate;
+        }
+    }
+    return configured;
+}
+
 export function activate(context: vscode.ExtensionContext): void {
     startLanguageServer(context);
     registerCommands(context);
@@ -17,7 +79,8 @@ export function activate(context: vscode.ExtensionContext): void {
 
 function startLanguageServer(context: vscode.ExtensionContext): void {
     const config = vscode.workspace.getConfiguration('spar');
-    const serverPath = config.get<string>('serverPath') || 'spar-ls';
+    const configuredPath = config.get<string>('serverPath') || 'spar-ls';
+    const serverPath = resolveBinary(configuredPath, 'spar-ls');
 
     const serverOptions: ServerOptions = {
         run:   { command: serverPath, transport: TransportKind.stdio },
@@ -39,7 +102,40 @@ function startLanguageServer(context: vscode.ExtensionContext): void {
     );
 
     context.subscriptions.push(client);
-    client.start();
+    client.start().catch((err) => showServerStartError(serverPath, err));
+}
+
+async function showServerStartError(serverPath: string, err: unknown): Promise<void> {
+    const message = err instanceof Error ? err.message : String(err);
+    const choice = await vscode.window.showErrorMessage(
+        `Couldn't launch the Spar language server ('${serverPath}'): ${message}\n` +
+        `It's not on PATH and wasn't found in common install locations (~/.cargo/bin, /usr/local/bin, ...).`,
+        'Open Settings',
+        'Locate spar-ls…'
+    );
+
+    if (choice === 'Open Settings') {
+        await vscode.commands.executeCommand('workbench.action.openSettings', 'spar.serverPath');
+    } else if (choice === 'Locate spar-ls…') {
+        const picked = await vscode.window.showOpenDialog({
+            title: 'Select the spar-ls executable',
+            canSelectFiles: true,
+            canSelectFolders: false,
+            canSelectMany: false,
+        });
+        if (picked && picked.length > 0) {
+            await vscode.workspace
+                .getConfiguration('spar')
+                .update('serverPath', picked[0].fsPath, vscode.ConfigurationTarget.Global);
+            const reload = await vscode.window.showInformationMessage(
+                'spar.serverPath updated. Reload the window to restart the language server.',
+                'Reload Window'
+            );
+            if (reload === 'Reload Window') {
+                await vscode.commands.executeCommand('workbench.action.reloadWindow');
+            }
+        }
+    }
 }
 
 function registerCommands(context: vscode.ExtensionContext): void {
@@ -56,7 +152,15 @@ function registerCommands(context: vscode.ExtensionContext): void {
             channel.show(true);
             channel.appendLine(`\n── spar check: ${path.basename(filePath)} ──`);
 
-            cp.execFile('spar', ['check', filePath], (err, stdout, stderr) => {
+            const sparPath = resolveSparCliPath();
+            cp.execFile(sparPath, ['check', filePath], (err, stdout, stderr) => {
+                if (err && (err as NodeJS.ErrnoException).code === 'ENOENT') {
+                    channel.appendLine(
+                        `Couldn't run '${sparPath}': not found. Set 'spar.binaryPath' in settings, ` +
+                        `or make sure 'spar' is on PATH.`
+                    );
+                    return;
+                }
                 const output = stdout || stderr;
                 if (output) {
                     channel.appendLine(output.trimEnd());
@@ -77,11 +181,16 @@ function registerCommands(context: vscode.ExtensionContext): void {
             }
 
             const filePath = editor.document.uri.fsPath;
+            const sparPath = resolveSparCliPath();
 
-            cp.execFile('spar', ['emit', filePath], async (err, stdout, stderr) => {
+            cp.execFile(sparPath, ['emit', filePath], async (err, stdout, stderr) => {
                 if (err) {
+                    const notFound = (err as NodeJS.ErrnoException).code === 'ENOENT';
                     vscode.window.showErrorMessage(
-                        `spar emit failed: ${stderr || err.message}`
+                        notFound
+                            ? `Couldn't run '${sparPath}': not found. Set 'spar.binaryPath' in settings, ` +
+                              `or make sure 'spar' is on PATH.`
+                            : `spar emit failed: ${stderr || err.message}`
                     );
                     return;
                 }
@@ -93,6 +202,12 @@ function registerCommands(context: vscode.ExtensionContext): void {
             });
         })
     );
+}
+
+function resolveSparCliPath(): string {
+    const config = vscode.workspace.getConfiguration('spar');
+    const configuredPath = config.get<string>('binaryPath') || 'spar';
+    return resolveBinary(configuredPath, 'spar');
 }
 
 let _channel: vscode.OutputChannel | undefined;

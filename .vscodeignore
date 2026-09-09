@@ -1,4 +1,5 @@
 .vscode/**
+.claude/**
 node_modules/**
 src/**
 out/**/*.map

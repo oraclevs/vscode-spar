@@ -176,7 +176,7 @@
       "begin": "\\b(run)\\b\\s*([a-zA-Z_][a-zA-Z0-9_]*)?\\s*(\\{)",
       "beginCaptures": {
         "1": { "name": "keyword.control.run.spar" },
-        "2": { "name": "entity.name.tag.os.spar" },
+        "2": { "name": "constant.language.os.spar" },
         "3": { "name": "punctuation.section.embedded.begin.spar" }
       },
       "end": "\\}(?=\\s*;)",

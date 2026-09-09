@@ -35,6 +35,30 @@ Hover over any symbol to see its type and resolved value.
 
 Context-aware completions trigger on `::`. Inside a section body, field names from the current section and visible symbols are suggested. Inside an import path, exported names from the imported file appear.
 
+### Shell interpolation inside `run { }`
+
+A `run { }` body is raw shell with three distinct escape forms — each gets its own grammar scope so they read as visually distinct:
+
+| Syntax | Meaning | Scope |
+|--------|---------|-------|
+| `${var}` | Spar resolves it now, before the shell script is generated | `meta.embedded.expression.spar` (Spar-specific) |
+| `#{VAR}` | Spar leaves it untouched — lowered to a literal `${VAR}` for bash to resolve at runtime | `keyword.other.escape.spar` (Spar-specific) |
+| `$(cmd)` | Plain bash command substitution — Spar never touches it | `punctuation.definition.subshell.single.shell` (bash's own scope) |
+
+The exact colors depend on your color theme. To pin them to a fixed blue / purple / amber regardless of theme, add this to your user `settings.json`:
+
+```json
+"editor.tokenColorCustomizations": {
+  "textMateRules": [
+    { "scope": "meta.embedded.expression.spar", "settings": { "foreground": "#569CD6" } },
+    { "scope": "keyword.other.escape.spar", "settings": { "foreground": "#C586C0" } },
+    { "scope": "punctuation.definition.subshell.single.shell", "settings": { "foreground": "#CE9178" } }
+  ]
+}
+```
+
+The first two scopes are Spar-specific and only affect `.spar` files. `$(cmd)` uses bash's own grammar scope instead of a Spar one — VS Code's bundled shell grammar already claims and colors `$(...)` on its own in every context we tested (bare, inside an assignment, inside a string), so a Spar-side rule for it never gets a chance to run; targeting bash's scope directly is what actually works. The tradeoff: that third rule also colors `$(...)` in plain `.sh`/`.bash` files, not just `.spar` ones.
+
 ### Formatting
 
 Use **Format Document** (`Shift+Alt+F` / `⇧⌥F`) to format the open `.spar` file using the same engine as `spar fmt`. The formatter normalises spacing, indentation, and section layout.

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.9] — 2026-09-09
+
+### Fixed
+
+- Task names, `dependsOn` references, and every task metadata field label (`description`, `quiet`, `dependsOn`, ...) were rendering fully unstyled/default-colored in every color theme — `spar-ls` emits these as semantic token types `task`/`taskField`, but the extension never declared a fallback scope for either, so VS Code had nothing to color them with regardless of theme. Both now map to the same TextMate scopes the static grammar already uses for these elements (`entity.name.namespace.task.spar`, `support.type.property-name.task.spar`), so they're styled correctly whether or not semantic highlighting is active.
+- Declared `section`, `task`, `taskField`, and `functionGroup` via `contributes.semanticTokenTypes` with a `superType` fallback (`namespace`, `function`, `property`, `namespace` respectively) — previously only implied through `semanticTokenScopes`, with no `superType`, so a theme with semantic-token-aware rules but no rule matching the exact custom type name would leave these elements uncolored. This is the likely cause of highlighting looking fine in some themes and invisible in others.
+- The OS label in `run windows { ... }`/`run linux { ... }`/`run macos { ... }` used `entity.name.tag.os.spar`, reusing HTML/XML's markup-tag scope for a plain identifier — changed to `constant.language.os.spar`, consistent with how `true`/`false` are already scoped (`constant.language.boolean.spar`).
+
 ## [0.2.8] — 2026-08-30
 
 ### Fixed
