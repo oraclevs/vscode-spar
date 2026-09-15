@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.3.1] — 2026-09-15
+
+### Fixed
+
+- Added structural highlighting for declarations, assignment targets, indexed loop bindings, and shebangs.
+- Added immediate fallback highlighting for typed `spar.package.spar` and `spar.package.lock.spar` metadata before semantic tokens arrive.
+
+## [0.3.0] — 2026-09-15
+
+### Added
+
+- Phase 0 scripting highlighting for `mut`, `break`, `continue`, and `void`.
+- `Spar: Execute File` command backed by `spar exec`.
+- Explicit `spar.binaryPath` setting for CLI commands.
+
+### Changed
+
+- Repositioned the extension around Spar's scripting-first identity while preserving configuration and task tooling.
+
 ## [0.2.9] — 2026-09-09
 
 ### Fixed

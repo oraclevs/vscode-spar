@@ -4,8 +4,10 @@
   "scopeName": "source.spar",
   "fileTypes": ["spar"],
   "patterns": [
+    { "include": "#shebang" },
     { "include": "#file_pragmas" },
     { "include": "#comments" },
+    { "include": "#package_metadata" },
     { "include": "#strings" },
     { "include": "#boolean_constants" },
     { "include": "#task_declarations" },
@@ -13,6 +15,9 @@
     { "include": "#function_group_declarations" },
     { "include": "#function_declarations" },
     { "include": "#type_declarations" },
+    { "include": "#variable_declarations" },
+    { "include": "#iteration_bindings" },
+    { "include": "#assignment_targets" },
     { "include": "#symbol_references" },
     { "include": "#contextual_keywords" },
     { "include": "#keywords" },
@@ -34,6 +39,10 @@
     }
   },
   "repository": {
+    "shebang": {
+      "name": "comment.line.shebang.spar",
+      "match": "\\A#!.*$"
+    },
     "file_pragmas": {
       "comment": "File pragmas are only valid as the first item in a Spar file.",
       "patterns": [
@@ -104,6 +113,92 @@
     "boolean_constants": {
       "name": "constant.language.boolean.spar",
       "match": "\\b(true|false)\\b"
+    },
+    "package_metadata": {
+      "comment": "Reserved package manifest and generated lockfile vocabulary. The LSP supplies filename-aware validation and completion; these scopes provide immediate fallback highlighting.",
+      "patterns": [
+        {
+          "name": "entity.name.namespace.package-metadata.spar",
+          "match": "(?<=\\[)(Package|Dependencies|Overrides|Lock)(?=\\])"
+        },
+        {
+          "name": "support.type.package-metadata.spar",
+          "match": "\\b(SparPackage|SparPackageLock|SparLockedPackage|SparLockedDependency)\\b"
+        },
+        {
+          "name": "support.type.property-name.package-metadata.spar",
+          "match": "\\b(name|version|kind|entry|formatVersion|root|packages|id|sourceKind|sourceLocation|revision|integrity|dependencies|alias|packageId)(?=\\s*:)"
+        },
+        {
+          "name": "string.quoted.double.dependency.spar",
+          "begin": "\"(?=(?:github|path):)",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.string.begin.spar" }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.string.end.spar" }
+          },
+          "patterns": [
+            {
+              "name": "storage.modifier.package-source.spar",
+              "match": "\\b(github|path)(?=:)"
+            },
+            {
+              "name": "punctuation.separator.package-source.spar",
+              "match": ":|[@#]"
+            },
+            { "include": "#strings" }
+          ]
+        }
+      ]
+    },
+    "variable_declarations": {
+      "patterns": [
+        {
+          "match": "\\b(var)\\s+(mut)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.variable.spar" },
+            "2": { "name": "storage.modifier.mutable.spar" },
+            "3": { "name": "variable.other.declaration.spar" }
+          }
+        },
+        {
+          "match": "\\b(var)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.variable.spar" },
+            "2": { "name": "variable.other.declaration.spar" }
+          }
+        }
+      ]
+    },
+    "iteration_bindings": {
+      "patterns": [
+        {
+          "match": "\\b(for)\\s*(\\()\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(,)\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\))\\s*(in)\\b",
+          "captures": {
+            "1": { "name": "keyword.control.loop.spar" },
+            "2": { "name": "punctuation.definition.parameters.begin.spar" },
+            "3": { "name": "variable.other.loop.spar" },
+            "4": { "name": "punctuation.separator.parameters.spar" },
+            "5": { "name": "variable.other.loop.spar" },
+            "6": { "name": "punctuation.definition.parameters.end.spar" },
+            "7": { "name": "keyword.control.loop.spar" }
+          }
+        },
+        {
+          "match": "\\b(for)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s+(in)\\b",
+          "captures": {
+            "1": { "name": "keyword.control.loop.spar" },
+            "2": { "name": "variable.other.loop.spar" },
+            "3": { "name": "keyword.control.loop.spar" }
+          }
+        }
+      ]
+    },
+    "assignment_targets": {
+      "name": "variable.other.assignment.spar",
+      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*=(?!=))"
     },
     "task_declarations": {
       "comment": "Task declarations own their parameter and body regions so task-only fields do not leak into ordinary sections.",
@@ -304,7 +399,7 @@
     },
     "keywords": {
       "name": "keyword.control.spar",
-      "match": "\\b(var|export|import|dynamic|as|private|if|else|for|in|return)\\b"
+      "match": "\\b(var|mut|export|import|dynamic|as|private|if|else|for|in|break|continue|return)\\b"
     },
     "contextual_keywords": {
       "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions — matched by what follows/precedes, same discipline the parser itself uses.",
@@ -354,7 +449,7 @@
     },
     "types": {
       "name": "support.type.builtin.spar",
-      "match": "\\b(int|float|str|bool|section)\\b"
+      "match": "\\b(int|float|str|bool|section|void)\\b"
     },
     "symbol_references": {
       "patterns": [

@@ -202,6 +202,37 @@ function registerCommands(context: vscode.ExtensionContext): void {
             });
         })
     );
+
+    context.subscriptions.push(
+        vscode.commands.registerCommand('spar.execFile', () => {
+            const editor = vscode.window.activeTextEditor;
+            if (!editor || editor.document.languageId !== 'spar') {
+                vscode.window.showErrorMessage('Open a .spar file first.');
+                return;
+            }
+
+            const filePath = editor.document.uri.fsPath;
+            const channel = getOrCreateOutputChannel();
+            channel.show(true);
+            channel.appendLine(`\n── spar exec: ${path.basename(filePath)} ──`);
+
+            const sparPath = resolveSparCliPath();
+            cp.execFile(sparPath, ['exec', filePath], (err, stdout, stderr) => {
+                if (stdout) channel.appendLine(stdout.trimEnd());
+                if (stderr) channel.appendLine(stderr.trimEnd());
+                if (err) {
+                    const code = (err as NodeJS.ErrnoException).code;
+                    channel.appendLine(
+                        code === 'ENOENT'
+                            ? `Couldn't run '${sparPath}': not found.`
+                            : `Process exited with status ${code ?? 'error'}.`,
+                    );
+                } else {
+                    channel.appendLine('Process exited successfully.');
+                }
+            });
+        })
+    );
 }
 
 function resolveSparCliPath(): string {

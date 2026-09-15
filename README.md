@@ -1,8 +1,8 @@
 # Spar Language Support
 
-**VS Code extension for the [Spar](https://github.com/oraclevs/spar) configuration language.**
+**VS Code extension for the [Spar](https://github.com/oraclevs/spar) scripting language.**
 
-Spar is a statically typed configuration language that compiles to JSON. This extension adds syntax highlighting, real-time error reporting, hover documentation, intelligent completions, and formatting for `.spar` files.
+Spar is a statically typed scripting language with native configuration, task automation, and packages. This extension adds syntax highlighting, real-time diagnostics, hover documentation, intelligent completions, formatting, configuration emission, and script execution for `.spar` files.
 
 ---
 
@@ -10,7 +10,7 @@ Spar is a statically typed configuration language that compiles to JSON. This ex
 
 ### Syntax highlighting
 
-Full TextMate grammar for all Spar constructs — variables, sections, types, operators, string interpolation, comments, imports, and schema declarations.
+Full TextMate grammar for scripting and configuration constructs, including `var mut`, assignment, `void`, global control flow, indexed loops, `break`, `continue`, tasks, packages, and schemas.
 
 ### Real-time diagnostics
 
@@ -71,6 +71,7 @@ Open the Command Palette (`Ctrl+Shift+P` / `⌘⇧P`) and search for:
 |---------|-------------|
 | `Spar: Check File` | Run `spar check` on the active file and show results in the output panel |
 | `Spar: Emit JSON` | Run `spar emit` on the active file and open the JSON output in a new editor tab |
+| `Spar: Execute File` | Run `spar exec` on the active file and show output/status in the output panel |
 
 ---
 
@@ -104,7 +105,7 @@ sudo cp target/release/spar-ls /usr/local/bin/
 The extension is distributed as a `.vsix` file. Download the latest release from the [releases page](https://github.com/oraclevs/vscode-spar/releases) and install it:
 
 ```bash
-code --install-extension vscode-spar-0.1.0.vsix
+code --install-extension vscode-spar-0.3.1.vsix
 ```
 
 Or install from inside VS Code: **Extensions** → `...` menu → **Install from VSIX…**
@@ -115,6 +116,7 @@ Or install from inside VS Code: **Extensions** → `...` menu → **Install from
 
 | Setting | Default | Description |
 |---------|---------|-------------|
+| `spar.binaryPath` | `"spar"` | Path to the Spar CLI used for check, emit, and execute commands. |
 | `spar.serverPath` | `"spar-ls"` | Path to the `spar-ls` binary. Use `"spar-ls"` to resolve from PATH, or set an absolute path if it is installed elsewhere. |
 
 ---
