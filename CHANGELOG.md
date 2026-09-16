@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.4.0] — 2026-09-17
+
+### Added
+
+- Canonical highlighting for `struct`, `type Name<T>`, colon-based struct conformance, `List<T>`, `error`, and bound or ignored `catch` forms.
+- Snippets for concrete and typed structs, generic types, lists, and try/catch.
+- Block indentation and region-folding language configuration.
+
+### Changed
+
+- Package manifest and lockfile fallback highlighting now recognizes canonical struct syntax and inferred typed-struct fields.
+- Built-in type highlighting now includes `List`, `error`, and `shell`.
+- Legacy section, type, and list syntax remains supported during migration.
+
 ## [0.3.1] — 2026-09-15
 
 ### Fixed

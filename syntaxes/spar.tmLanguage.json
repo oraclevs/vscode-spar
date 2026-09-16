@@ -14,9 +14,11 @@
     { "include": "#enum_declarations" },
     { "include": "#function_group_declarations" },
     { "include": "#function_declarations" },
+    { "include": "#struct_declarations" },
     { "include": "#type_declarations" },
     { "include": "#variable_declarations" },
     { "include": "#iteration_bindings" },
+    { "include": "#catch_bindings" },
     { "include": "#assignment_targets" },
     { "include": "#symbol_references" },
     { "include": "#contextual_keywords" },
@@ -118,6 +120,13 @@
       "comment": "Reserved package manifest and generated lockfile vocabulary. The LSP supplies filename-aware validation and completion; these scopes provide immediate fallback highlighting.",
       "patterns": [
         {
+          "match": "\\b(struct)\\s+(Package|Dependencies|Overrides|Lock)\\b",
+          "captures": {
+            "1": { "name": "keyword.declaration.struct.spar" },
+            "2": { "name": "entity.name.namespace.package-metadata.spar" }
+          }
+        },
+        {
           "name": "entity.name.namespace.package-metadata.spar",
           "match": "(?<=\\[)(Package|Dependencies|Overrides|Lock)(?=\\])"
         },
@@ -127,7 +136,7 @@
         },
         {
           "name": "support.type.property-name.package-metadata.spar",
-          "match": "\\b(name|version|kind|entry|formatVersion|root|packages|id|sourceKind|sourceLocation|revision|integrity|dependencies|alias|packageId)(?=\\s*:)"
+          "match": "\\b(name|version|kind|entry|formatVersion|root|packages|id|sourceKind|sourceLocation|revision|integrity|dependencies|alias|packageId)(?=\\s*(?::|=))"
         },
         {
           "name": "string.quoted.double.dependency.spar",
@@ -195,6 +204,13 @@
           }
         }
       ]
+    },
+    "catch_bindings": {
+      "match": "\\b(catch)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\{)",
+      "captures": {
+        "1": { "name": "keyword.control.exception.catch.spar" },
+        "2": { "name": "variable.other.exception.spar" }
+      }
     },
     "assignment_targets": {
       "name": "variable.other.assignment.spar",
@@ -388,26 +404,52 @@
         "1": { "name": "entity.name.function.spar" }
       }
     },
+    "struct_declarations": {
+      "name": "meta.declaration.struct.spar",
+      "begin": "\\b(struct)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s*(:)\\s*([a-zA-Z_][a-zA-Z0-9_]*))?",
+      "beginCaptures": {
+        "1": { "name": "keyword.declaration.struct.spar" },
+        "2": { "name": "entity.name.namespace.spar" },
+        "3": { "name": "punctuation.separator.type-annotation.spar" },
+        "4": { "name": "support.type.spar" }
+      },
+      "end": "(?<=\\})",
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "$self" }
+      ]
+    },
     "type_declarations": {
       "comment": "Type and schema declaration names use the standard entity.name.type scope.",
-      "match": "\\b(type|Schema|SchemaFrom)\\??\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)",
-      "captures": {
-        "1": { "name": "keyword.declaration.type.spar" },
-        "2": { "name": "punctuation.definition.type.begin.spar" },
-        "3": { "name": "entity.name.type.spar" }
-      }
+      "patterns": [
+        {
+          "match": "\\b(type)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*(?:<|\\{))",
+          "captures": {
+            "1": { "name": "keyword.declaration.type.spar" },
+            "2": { "name": "entity.name.type.spar" }
+          }
+        },
+        {
+          "match": "\\b(type|Schema|SchemaFrom)\\??\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)",
+          "captures": {
+            "1": { "name": "keyword.declaration.type.spar" },
+            "2": { "name": "punctuation.definition.type.begin.spar" },
+            "3": { "name": "entity.name.type.spar" }
+          }
+        }
+      ]
     },
     "keywords": {
       "name": "keyword.control.spar",
-      "match": "\\b(var|mut|export|import|dynamic|as|private|if|else|for|in|break|continue|return)\\b"
+      "match": "\\b(var|mut|export|import|dynamic|as|private|struct|if|else|for|in|break|continue|return|try|catch)\\b"
     },
     "contextual_keywords": {
       "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions — matched by what follows/precedes, same discipline the parser itself uses.",
       "patterns": [
         {
-          "comment": "'type [Name]{...}' / 'export type [Name]{...}' declarations",
+          "comment": "Canonical 'type Name<T> {...}' and compatibility 'type [Name]{...}' declarations.",
           "name": "keyword.declaration.type.spar",
-          "match": "\\btype\\b(?=\\s*\\[)"
+          "match": "\\btype\\b(?=\\s*(?:\\[|[a-zA-Z_][a-zA-Z0-9_]*\\s*(?:<|\\{)))"
         },
         {
           "comment": "'Schema [Name]{...}' / 'Schema? [Name]{...}' declarations",
@@ -449,7 +491,7 @@
     },
     "types": {
       "name": "support.type.builtin.spar",
-      "match": "\\b(int|float|str|bool|section|void)\\b"
+      "match": "\\b(int|float|str|bool|List|error|section|void|shell)\\b"
     },
     "symbol_references": {
       "patterns": [

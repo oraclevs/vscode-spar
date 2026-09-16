@@ -1,0 +1,58 @@
+{
+  "Struct": {
+    "prefix": "struct",
+    "description": "Declare a concrete Spar struct value",
+    "body": [
+      "struct ${1:Name} {",
+      "    ${2:field}: ${3:str} = ${4:\"value\"};",
+      "};"
+    ]
+  },
+  "Typed struct": {
+    "prefix": "struct-typed",
+    "description": "Declare a struct conforming to a reusable type",
+    "body": [
+      "struct ${1:Name}: ${2:Type} {",
+      "    ${3:field} = ${4:value};",
+      "};"
+    ]
+  },
+  "Generic type": {
+    "prefix": "type-generic",
+    "description": "Declare a reusable generic structural type",
+    "body": [
+      "type ${1:Name}<${2:T}> {",
+      "    ${3:field}: ${2:T};",
+      "};"
+    ]
+  },
+  "List variable": {
+    "prefix": "list-var",
+    "description": "Declare a variable with canonical List<T> syntax",
+    "body": [
+      "var ${1:values}: List<${2:str}> = [${3}];"
+    ]
+  },
+  "Try catch": {
+    "prefix": "try-catch",
+    "description": "Catch and inspect a Spar error value",
+    "body": [
+      "try {",
+      "    ${1}",
+      "} catch ${2:err} {",
+      "    ${3:println(${2:err}.message);}",
+      "}"
+    ]
+  },
+  "Try catch ignored": {
+    "prefix": "try-catch-ignored",
+    "description": "Catch an error without binding it",
+    "body": [
+      "try {",
+      "    ${1}",
+      "} catch {",
+      "    ${2}",
+      "}"
+    ]
+  }
+}

@@ -10,7 +10,7 @@ Spar is a statically typed scripting language with native configuration, task au
 
 ### Syntax highlighting
 
-Full TextMate grammar for scripting and configuration constructs, including `var mut`, assignment, `void`, global control flow, indexed loops, `break`, `continue`, tasks, packages, and schemas.
+Full TextMate grammar for scripting and configuration constructs, including canonical `struct`, `type Name<T>`, `struct Name: Type<T>`, `List<T>`, `error`, `try`/`catch`, control flow, tasks, packages, and compatibility syntax.
 
 ### Real-time diagnostics
 
@@ -33,7 +33,31 @@ Hover over any symbol to see its type and resolved value.
 
 ### Completions
 
-Context-aware completions trigger on `::`. Inside a section body, field names from the current section and visible symbols are suggested. Inside an import path, exported names from the imported file appear.
+Context-aware completions include declarations and control-flow keywords, symbols after `::`, fields after `.`, task metadata, and imported exports. The bundled snippets cover concrete structs, typed structs, generic types, `List<T>` variables, and both catch forms.
+
+### Structs, generic types, and errors
+
+```spar
+type Pair<T, V> {
+    left: T;
+    right: V;
+};
+
+struct Example: Pair<str, int> {
+    left = "hello";
+    right = 42;
+};
+
+function load() -> void {
+    try {
+        var values: List<str> = ["a", "b"];
+    } catch err {
+        println(err.message);
+    }
+};
+```
+
+Legacy section and `[T]` list-type syntax remains highlighted during migration, while formatting emits the canonical forms.
 
 ### Shell interpolation inside `run { }`
 
@@ -105,7 +129,7 @@ sudo cp target/release/spar-ls /usr/local/bin/
 The extension is distributed as a `.vsix` file. Download the latest release from the [releases page](https://github.com/oraclevs/vscode-spar/releases) and install it:
 
 ```bash
-code --install-extension vscode-spar-0.3.1.vsix
+code --install-extension vscode-spar-0.4.0.vsix
 ```
 
 Or install from inside VS Code: **Extensions** → `...` menu → **Install from VSIX…**

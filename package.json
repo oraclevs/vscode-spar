@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Scripting Language",
   "description": "Language support for Spar scripting, configuration, tasks, and packages",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
@@ -60,6 +60,12 @@
         "path": "./syntaxes/spar.tmLanguage.json"
       }
     ],
+    "snippets": [
+      {
+        "language": "spar",
+        "path": "./snippets/spar.json"
+      }
+    ],
     "commands": [
       {
         "command": "spar.checkFile",
@@ -93,7 +99,7 @@
       {
         "id": "section",
         "superType": "namespace",
-        "description": "A Spar [Section] declaration or reference."
+        "description": "A Spar struct declaration or reference."
       },
       {
         "id": "task",

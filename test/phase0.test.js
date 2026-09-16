@@ -8,6 +8,9 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'ut
 const grammar = JSON.parse(
   fs.readFileSync(path.join(root, 'syntaxes', 'spar.tmLanguage.json'), 'utf8'),
 );
+const languageConfiguration = JSON.parse(
+  fs.readFileSync(path.join(root, 'language-configuration.json'), 'utf8'),
+);
 
 test('Phase 0 scripting syntax is highlighted', () => {
   const keywords = grammar.repository.keywords.match;
@@ -39,5 +42,51 @@ test('extension exposes execution command and both binary settings', () => {
   assert.ok(commands.includes('spar.execFile'));
   assert.ok(manifest.contributes.configuration.properties['spar.binaryPath']);
   assert.ok(manifest.contributes.configuration.properties['spar.serverPath']);
-  assert.equal(manifest.version, '0.3.1');
+  assert.equal(manifest.version, '0.4.0');
+});
+
+test('canonical struct, generic type, list, and error syntax is highlighted', () => {
+  const structDeclaration = grammar.repository.struct_declarations;
+  assert.ok(structDeclaration, 'missing canonical struct declaration grammar');
+  assert.match('struct Example: Pair<str, int> {', new RegExp(structDeclaration.begin));
+
+  const typeDeclaration = grammar.repository.type_declarations.patterns[0];
+  assert.match('type Pair<T, V> {', new RegExp(typeDeclaration.match));
+
+  const keywords = new RegExp(grammar.repository.keywords.match);
+  for (const word of ['struct', 'try', 'catch']) {
+    assert.match(word, keywords);
+  }
+
+  const types = new RegExp(grammar.repository.types.match);
+  for (const type of ['List', 'error', 'shell']) {
+    assert.match(type, types);
+  }
+});
+
+test('canonical package structs receive package metadata scopes', () => {
+  const metadata = grammar.repository.package_metadata.patterns;
+  const canonicalDeclaration = new RegExp(metadata[0].match);
+  for (const declaration of ['struct Package', 'struct Dependencies', 'struct Lock']) {
+    assert.match(declaration, canonicalDeclaration);
+  }
+  assert.match('name =', new RegExp(metadata[3].match));
+  assert.match('formatVersion =', new RegExp(metadata[3].match));
+});
+
+test('extension contributes canonical Spar snippets', () => {
+  const contribution = manifest.contributes.snippets?.find((item) => item.language === 'spar');
+  assert.ok(contribution, 'missing Spar snippets contribution');
+  const snippets = JSON.parse(fs.readFileSync(path.join(root, contribution.path), 'utf8'));
+  assert.equal(snippets['Typed struct'].prefix, 'struct-typed');
+  assert.match(snippets['Typed struct'].body.join('\n'), /struct \$\{1:Name\}: \$\{2:Type\}/);
+  assert.equal(snippets['Generic type'].prefix, 'type-generic');
+  assert.equal(snippets['Try catch'].prefix, 'try-catch');
+});
+
+test('language configuration indents and folds Spar blocks', () => {
+  assert.ok(languageConfiguration.indentationRules, 'missing indentation rules');
+  assert.ok(languageConfiguration.folding, 'missing folding markers');
+  assert.match('struct App {', new RegExp(languageConfiguration.indentationRules.increaseIndentPattern));
+  assert.match('}', new RegExp(languageConfiguration.indentationRules.decreaseIndentPattern));
 });
