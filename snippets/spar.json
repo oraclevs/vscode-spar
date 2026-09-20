@@ -131,5 +131,17 @@
       "    ${1:command}",
       "}"
     ]
+  },
+  "Task": {
+    "prefix": "task",
+    "description": "Declare a task",
+    "body": [
+      "task ${1:Name} {",
+      "    description: \"${2:What it does}\";",
+      "    run {",
+      "        ${3:echo hello}",
+      "    }",
+      "};"
+    ]
   }
 }

@@ -86,7 +86,8 @@
       },
       {
         "command": "spar.execFile",
-        "title": "Spar: Execute File"
+        "title": "Spar: Execute File",
+        "icon": "$(play)"
       },
       {
         "command": "spar.restartLanguageServer",
@@ -187,6 +188,11 @@
         "id": "shellInterpolation",
         "superType": "variable",
         "description": "A Spar expression interpolated into native shell syntax."
+      },
+      {
+        "id": "declarationKeyword",
+        "superType": "keyword",
+        "description": "A declaring word: var, function, export, import, struct, type, task."
       }
     ],
     "semanticTokenScopes": [
@@ -234,16 +240,7 @@
           "shellCommand": [
             "entity.name.function.command.shell.spar"
           ],
-          "shellCommand.resolved": [
-            "support.function.command.shell.spar"
-          ],
-          "shellCommand.unresolved": [
-            "invalid.deprecated.command.shell.spar"
-          ],
           "shellBuiltin": [
-            "support.function.builtin.shell.spar"
-          ],
-          "shellBuiltin.defaultLibrary": [
             "support.function.builtin.shell.spar"
           ],
           "shellArgument": [
@@ -262,7 +259,16 @@
             "variable.other.environment.shell.spar"
           ],
           "shellInterpolation": [
-            "variable.other.interpolation.spar"
+            "punctuation.definition.template-expression.begin.spar"
+          ],
+          "declarationKeyword": [
+            "keyword.declaration.spar"
+          ],
+          "shellCommand.resolved": [
+            "entity.name.function.command.shell.spar"
+          ],
+          "shellCommand.unresolved": [
+            "invalid.deprecated.command.shell.spar"
           ]
         }
       }
@@ -283,7 +289,17 @@
     ],
     "configurationDefaults": {
       "[spar]": {
-        "editor.semanticHighlighting.enabled": true
+        "editor.semanticHighlighting.enabled": true,
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "spar-lang.vscode-spar",
+        "editor.wordBasedSuggestions": "off",
+        "editor.parameterHints.enabled": true,
+        "editor.suggest.snippetsPreventQuickSuggestions": false,
+        "editor.quickSuggestions": {
+          "other": "on",
+          "comments": "off",
+          "strings": "on"
+        }
       },
       "editor.semanticTokenColorCustomizations": {
         "rules": {
@@ -518,7 +534,16 @@
         "uiTheme": "vs",
         "path": "./themes/spar-light.json"
       }
-    ]
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "spar.execFile",
+          "when": "resourceLangId == spar",
+          "group": "navigation@1"
+        }
+      ]
+    }
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.0"
