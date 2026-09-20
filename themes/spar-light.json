@@ -4,7 +4,7 @@
   "type": "light",
   "colors": {
     "editor.background": "#FFFFFF",
-    "editor.foreground": "#24292F",
+    "editor.foreground": "#1F2328",
     "editorCursor.foreground": "#0969DA",
     "editorLineNumber.foreground": "#8C959F",
     "editorLineNumber.activeForeground": "#57606A",
@@ -12,43 +12,43 @@
   },
   "semanticHighlighting": true,
   "semanticTokenColors": {
-    "declarationKeyword:spar": "#8132DB",
-    "keyword:spar": "#B91E5E",
-    "type.defaultLibrary:spar": "#176D61",
-    "type:spar": "#85590B",
-    "enum:spar": "#85590B",
+    "declarationKeyword:spar": "#611AB3",
+    "keyword:spar": "#8C1245",
+    "type.defaultLibrary:spar": "#0E5149",
+    "type:spar": "#634105",
+    "enum:spar": "#634105",
     "typeParameter:spar": {
-      "foreground": "#A14612",
+      "foreground": "#7A330A",
       "fontStyle": "italic"
     },
-    "enumMember:spar": "#AE3916",
-    "function.defaultLibrary:spar": "#3D52DA",
-    "function:spar": "#1464A5",
-    "parameter:spar": "#A4441B",
-    "property:spar": "#3B6391",
-    "shellCommand:spar": "#1A7037",
+    "enumMember:spar": "#85280C",
+    "function.defaultLibrary:spar": "#1E34C0",
+    "function:spar": "#0C4A7E",
+    "parameter:spar": "#7C3110",
+    "property:spar": "#284970",
+    "shellCommand:spar": "#115427",
     "shellCommand.unresolved:spar": {
-      "foreground": "#B82A1A",
+      "foreground": "#8D1C10",
       "fontStyle": "underline"
     },
     "shellBuiltin:spar": {
-      "foreground": "#146F50",
+      "foreground": "#0C523B",
       "fontStyle": "bold"
     },
-    "shellFlag:spar": "#6F6209",
-    "shellArgument:spar": "#795D37",
-    "shellOperator:spar": "#A229A2",
-    "shellRedirect:spar": "#B92341",
-    "shellEnvironment:spar": "#146A7C",
+    "shellFlag:spar": "#534904",
+    "shellArgument:spar": "#5C4424",
+    "shellOperator:spar": "#7D1A7D",
+    "shellRedirect:spar": "#8D162E",
+    "shellEnvironment:spar": "#0C4F5D",
     "shellInterpolation:spar": {
-      "foreground": "#0C6795",
+      "foreground": "#064C70",
       "fontStyle": "bold"
     },
-    "namespace:spar": "#266A72",
-    "section:spar": "#266A72",
-    "functionGroup:spar": "#266A72",
-    "task:spar": "#736014",
-    "taskField:spar": "#804B9B"
+    "namespace:spar": "#194F56",
+    "section:spar": "#194F56",
+    "functionGroup:spar": "#194F56",
+    "task:spar": "#56470C",
+    "taskField:spar": "#62347A"
   },
   "tokenColors": [
     {
@@ -57,7 +57,7 @@
         "source.spar storage.modifier"
       ],
       "settings": {
-        "foreground": "#8132DB"
+        "foreground": "#611AB3"
       }
     },
     {
@@ -65,7 +65,7 @@
         "source.spar keyword.control"
       ],
       "settings": {
-        "foreground": "#B91E5E"
+        "foreground": "#8C1245"
       }
     },
     {
@@ -73,7 +73,7 @@
         "source.spar support.type.builtin"
       ],
       "settings": {
-        "foreground": "#176D61"
+        "foreground": "#0E5149"
       }
     },
     {
@@ -81,7 +81,7 @@
         "source.spar entity.name.type"
       ],
       "settings": {
-        "foreground": "#85590B"
+        "foreground": "#634105"
       }
     },
     {
@@ -89,7 +89,7 @@
         "source.spar entity.name.type.parameter"
       ],
       "settings": {
-        "foreground": "#A14612",
+        "foreground": "#7A330A",
         "fontStyle": "italic"
       }
     },
@@ -98,7 +98,7 @@
         "source.spar support.function.builtin.spar"
       ],
       "settings": {
-        "foreground": "#3D52DA"
+        "foreground": "#1E34C0"
       }
     },
     {
@@ -106,7 +106,7 @@
         "source.spar entity.name.function.spar"
       ],
       "settings": {
-        "foreground": "#1464A5"
+        "foreground": "#0C4A7E"
       }
     },
     {
@@ -114,7 +114,7 @@
         "source.spar entity.name.function.command.shell.spar"
       ],
       "settings": {
-        "foreground": "#1A7037"
+        "foreground": "#115427"
       }
     },
     {
@@ -122,7 +122,7 @@
         "source.spar support.function.builtin.shell.spar"
       ],
       "settings": {
-        "foreground": "#146F50",
+        "foreground": "#0C523B",
         "fontStyle": "bold"
       }
     },
@@ -131,7 +131,7 @@
         "source.spar constant.other.option.shell.spar"
       ],
       "settings": {
-        "foreground": "#6F6209"
+        "foreground": "#534904"
       }
     },
     {
@@ -139,7 +139,7 @@
         "source.spar string.unquoted.argument.shell.spar"
       ],
       "settings": {
-        "foreground": "#795D37"
+        "foreground": "#5C4424"
       }
     },
     {
@@ -147,7 +147,7 @@
         "source.spar keyword.operator.shell.spar"
       ],
       "settings": {
-        "foreground": "#A229A2"
+        "foreground": "#7D1A7D"
       }
     },
     {
@@ -155,7 +155,7 @@
         "source.spar keyword.operator.redirect.shell.spar"
       ],
       "settings": {
-        "foreground": "#B92341"
+        "foreground": "#8D162E"
       }
     },
     {
@@ -163,7 +163,7 @@
         "source.spar variable.other.environment.shell.spar"
       ],
       "settings": {
-        "foreground": "#146A7C"
+        "foreground": "#0C4F5D"
       }
     },
     {
@@ -171,7 +171,7 @@
         "source.spar punctuation.definition.template-expression"
       ],
       "settings": {
-        "foreground": "#0C6795",
+        "foreground": "#064C70",
         "fontStyle": "bold"
       }
     },
@@ -180,7 +180,7 @@
         "source.spar string.quoted"
       ],
       "settings": {
-        "foreground": "#456B2C"
+        "foreground": "#31501D"
       }
     },
     {
@@ -188,7 +188,7 @@
         "source.spar constant.numeric"
       ],
       "settings": {
-        "foreground": "#7443C9"
+        "foreground": "#582AA7"
       }
     },
     {
@@ -196,7 +196,7 @@
         "source.spar comment"
       ],
       "settings": {
-        "foreground": "#6A737D",
+        "foreground": "#4B535D",
         "fontStyle": "italic"
       }
     },
@@ -205,7 +205,7 @@
         "source.spar entity.name.namespace"
       ],
       "settings": {
-        "foreground": "#266A72"
+        "foreground": "#194F56"
       }
     }
   ]

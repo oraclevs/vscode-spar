@@ -1,0 +1,440 @@
+{
+  "dark": {
+    "semantic": {
+      "declarationKeyword:spar": "#D0ADF7",
+      "keyword:spar": "#F7A2C6",
+      "type.defaultLibrary:spar": "#1BD2BA",
+      "type:spar": "#F9AD28",
+      "enum:spar": "#F9AD28",
+      "typeParameter:spar": {
+        "foreground": "#F9A97B",
+        "fontStyle": "italic"
+      },
+      "enumMember:spar": "#F9A88F",
+      "function.defaultLibrary:spar": "#AEB8F6",
+      "function:spar": "#80C2F8",
+      "parameter:spar": "#F5AA8A",
+      "property:spar": "#9FBEE2",
+      "shellCommand:spar": "#20D75D",
+      "shellCommand.unresolved:spar": {
+        "foreground": "#F8A79D",
+        "fontStyle": "underline"
+      },
+      "shellBuiltin:spar": {
+        "foreground": "#15D595",
+        "fontStyle": "bold"
+      },
+      "shellFlag:spar": "#D7BB06",
+      "shellArgument:spar": "#D8B78A",
+      "shellOperator:spar": "#F0A1F0",
+      "shellRedirect:spar": "#F5A5B5",
+      "shellEnvironment:spar": "#2CCDED",
+      "shellInterpolation:spar": {
+        "foreground": "#5EC6FB",
+        "fontStyle": "bold"
+      },
+      "namespace:spar": "#59CCD8",
+      "section:spar": "#59CCD8",
+      "functionGroup:spar": "#59CCD8",
+      "task:spar": "#E0B716",
+      "taskField:spar": "#D1B0E2"
+    },
+    "textMate": [
+      {
+        "name": "spar:keyword.declaration",
+        "scope": [
+          "source.spar keyword.declaration",
+          "source.spar storage.modifier"
+        ],
+        "settings": {
+          "foreground": "#D0ADF7"
+        }
+      },
+      {
+        "name": "spar:keyword.control",
+        "scope": [
+          "source.spar keyword.control"
+        ],
+        "settings": {
+          "foreground": "#F7A2C6"
+        }
+      },
+      {
+        "name": "spar:type.builtin",
+        "scope": [
+          "source.spar support.type.builtin"
+        ],
+        "settings": {
+          "foreground": "#1BD2BA"
+        }
+      },
+      {
+        "name": "spar:type.user",
+        "scope": [
+          "source.spar entity.name.type"
+        ],
+        "settings": {
+          "foreground": "#F9AD28"
+        }
+      },
+      {
+        "name": "spar:typeParameter",
+        "scope": [
+          "source.spar entity.name.type.parameter"
+        ],
+        "settings": {
+          "foreground": "#F9A97B",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "name": "spar:function.builtin",
+        "scope": [
+          "source.spar support.function.builtin.spar"
+        ],
+        "settings": {
+          "foreground": "#AEB8F6"
+        }
+      },
+      {
+        "name": "spar:function.user",
+        "scope": [
+          "source.spar entity.name.function.spar"
+        ],
+        "settings": {
+          "foreground": "#80C2F8"
+        }
+      },
+      {
+        "name": "spar:shell.command",
+        "scope": [
+          "source.spar entity.name.function.command.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#20D75D"
+        }
+      },
+      {
+        "name": "spar:shell.builtin",
+        "scope": [
+          "source.spar support.function.builtin.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#15D595",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "name": "spar:shell.flag",
+        "scope": [
+          "source.spar constant.other.option.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#D7BB06"
+        }
+      },
+      {
+        "name": "spar:shell.argument",
+        "scope": [
+          "source.spar string.unquoted.argument.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#D8B78A"
+        }
+      },
+      {
+        "name": "spar:shell.operator",
+        "scope": [
+          "source.spar keyword.operator.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#F0A1F0"
+        }
+      },
+      {
+        "name": "spar:shell.redirect",
+        "scope": [
+          "source.spar keyword.operator.redirect.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#F5A5B5"
+        }
+      },
+      {
+        "name": "spar:shell.env",
+        "scope": [
+          "source.spar variable.other.environment.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#2CCDED"
+        }
+      },
+      {
+        "name": "spar:shell.interpolation",
+        "scope": [
+          "source.spar punctuation.definition.template-expression"
+        ],
+        "settings": {
+          "foreground": "#5EC6FB",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "name": "spar:string",
+        "scope": [
+          "source.spar string.quoted"
+        ],
+        "settings": {
+          "foreground": "#88CD59"
+        }
+      },
+      {
+        "name": "spar:number",
+        "scope": [
+          "source.spar constant.numeric"
+        ],
+        "settings": {
+          "foreground": "#C8B1F0"
+        }
+      },
+      {
+        "name": "spar:comment",
+        "scope": [
+          "source.spar comment"
+        ],
+        "settings": {
+          "foreground": "#A0A9B5",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "name": "spar:namespace",
+        "scope": [
+          "source.spar entity.name.namespace"
+        ],
+        "settings": {
+          "foreground": "#59CCD8"
+        }
+      }
+    ]
+  },
+  "light": {
+    "semantic": {
+      "declarationKeyword:spar": "#611AB3",
+      "keyword:spar": "#8C1245",
+      "type.defaultLibrary:spar": "#0E5149",
+      "type:spar": "#634105",
+      "enum:spar": "#634105",
+      "typeParameter:spar": {
+        "foreground": "#7A330A",
+        "fontStyle": "italic"
+      },
+      "enumMember:spar": "#85280C",
+      "function.defaultLibrary:spar": "#1E34C0",
+      "function:spar": "#0C4A7E",
+      "parameter:spar": "#7C3110",
+      "property:spar": "#284970",
+      "shellCommand:spar": "#115427",
+      "shellCommand.unresolved:spar": {
+        "foreground": "#8D1C10",
+        "fontStyle": "underline"
+      },
+      "shellBuiltin:spar": {
+        "foreground": "#0C523B",
+        "fontStyle": "bold"
+      },
+      "shellFlag:spar": "#534904",
+      "shellArgument:spar": "#5C4424",
+      "shellOperator:spar": "#7D1A7D",
+      "shellRedirect:spar": "#8D162E",
+      "shellEnvironment:spar": "#0C4F5D",
+      "shellInterpolation:spar": {
+        "foreground": "#064C70",
+        "fontStyle": "bold"
+      },
+      "namespace:spar": "#194F56",
+      "section:spar": "#194F56",
+      "functionGroup:spar": "#194F56",
+      "task:spar": "#56470C",
+      "taskField:spar": "#62347A"
+    },
+    "textMate": [
+      {
+        "name": "spar:keyword.declaration",
+        "scope": [
+          "source.spar keyword.declaration",
+          "source.spar storage.modifier"
+        ],
+        "settings": {
+          "foreground": "#611AB3"
+        }
+      },
+      {
+        "name": "spar:keyword.control",
+        "scope": [
+          "source.spar keyword.control"
+        ],
+        "settings": {
+          "foreground": "#8C1245"
+        }
+      },
+      {
+        "name": "spar:type.builtin",
+        "scope": [
+          "source.spar support.type.builtin"
+        ],
+        "settings": {
+          "foreground": "#0E5149"
+        }
+      },
+      {
+        "name": "spar:type.user",
+        "scope": [
+          "source.spar entity.name.type"
+        ],
+        "settings": {
+          "foreground": "#634105"
+        }
+      },
+      {
+        "name": "spar:typeParameter",
+        "scope": [
+          "source.spar entity.name.type.parameter"
+        ],
+        "settings": {
+          "foreground": "#7A330A",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "name": "spar:function.builtin",
+        "scope": [
+          "source.spar support.function.builtin.spar"
+        ],
+        "settings": {
+          "foreground": "#1E34C0"
+        }
+      },
+      {
+        "name": "spar:function.user",
+        "scope": [
+          "source.spar entity.name.function.spar"
+        ],
+        "settings": {
+          "foreground": "#0C4A7E"
+        }
+      },
+      {
+        "name": "spar:shell.command",
+        "scope": [
+          "source.spar entity.name.function.command.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#115427"
+        }
+      },
+      {
+        "name": "spar:shell.builtin",
+        "scope": [
+          "source.spar support.function.builtin.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#0C523B",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "name": "spar:shell.flag",
+        "scope": [
+          "source.spar constant.other.option.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#534904"
+        }
+      },
+      {
+        "name": "spar:shell.argument",
+        "scope": [
+          "source.spar string.unquoted.argument.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#5C4424"
+        }
+      },
+      {
+        "name": "spar:shell.operator",
+        "scope": [
+          "source.spar keyword.operator.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#7D1A7D"
+        }
+      },
+      {
+        "name": "spar:shell.redirect",
+        "scope": [
+          "source.spar keyword.operator.redirect.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#8D162E"
+        }
+      },
+      {
+        "name": "spar:shell.env",
+        "scope": [
+          "source.spar variable.other.environment.shell.spar"
+        ],
+        "settings": {
+          "foreground": "#0C4F5D"
+        }
+      },
+      {
+        "name": "spar:shell.interpolation",
+        "scope": [
+          "source.spar punctuation.definition.template-expression"
+        ],
+        "settings": {
+          "foreground": "#064C70",
+          "fontStyle": "bold"
+        }
+      },
+      {
+        "name": "spar:string",
+        "scope": [
+          "source.spar string.quoted"
+        ],
+        "settings": {
+          "foreground": "#31501D"
+        }
+      },
+      {
+        "name": "spar:number",
+        "scope": [
+          "source.spar constant.numeric"
+        ],
+        "settings": {
+          "foreground": "#582AA7"
+        }
+      },
+      {
+        "name": "spar:comment",
+        "scope": [
+          "source.spar comment"
+        ],
+        "settings": {
+          "foreground": "#4B535D",
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "name": "spar:namespace",
+        "scope": [
+          "source.spar entity.name.namespace"
+        ],
+        "settings": {
+          "foreground": "#194F56"
+        }
+      }
+    ]
+  }
+}

@@ -68,3 +68,14 @@ test('language configuration auto-closes ${ } and shell quotes', () => {
   assert.ok(opens.includes('${'));
   assert.ok(opens.includes("'"));
 });
+
+test('colors are applied per theme kind and can be switched off or reset', () => {
+  const property = manifest.contributes.configuration.properties['spar.colors.mode'];
+  assert.deepEqual(property.enum, ['auto', 'off']);
+  assert.equal(property.default, 'auto');
+  const commands = manifest.contributes.commands.map((command) => command.command);
+  assert.ok(commands.includes('spar.applyColors'));
+  assert.ok(commands.includes('spar.resetColors'));
+  const source = fs.readFileSync(path.join(root, 'src', 'extension.ts'), 'utf8');
+  assert.match(source, /registerColorSync\(context\)/);
+});

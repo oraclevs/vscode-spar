@@ -100,6 +100,14 @@
       {
         "command": "spar.showLanguageServerOutput",
         "title": "Spar: Show Language Server Output"
+      },
+      {
+        "command": "spar.applyColors",
+        "title": "Spar: Apply Colors for Current Theme"
+      },
+      {
+        "command": "spar.resetColors",
+        "title": "Spar: Reset Colors"
       }
     ],
     "configuration": {
@@ -125,6 +133,19 @@
           "default": "off",
           "scope": "window",
           "description": "Trace communication between VS Code and spar-ls."
+        },
+        "spar.colors.mode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "off"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "Use bright colors on dark themes and deep colors on light themes, and keep them in sync when the theme changes. Colors you edit yourself are never overwritten.",
+            "Do not write colors. Only the built-in compromise defaults apply."
+          ],
+          "description": "How Spar syntax colors are chosen."
         }
       }
     },

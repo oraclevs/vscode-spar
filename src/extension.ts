@@ -9,7 +9,7 @@ import {
     ServerOptions,
     TransportKind,
 } from 'vscode-languageclient/node';
-import { maybePromptForTheme } from './themePrompt';
+import { registerColorSync } from './colorApply';
 import { REQUIRED_SERVER, checkServerCompatibility, parseServerVersion } from './serverVersion';
 
 let client: LanguageClient | undefined;
@@ -85,7 +85,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     languageServerStatus.show();
     context.subscriptions.push(languageServerStatus);
     await startLanguageServer(context);
-    void maybePromptForTheme(context);
+    registerColorSync(context);
 }
 
 function getOrCreateLanguageServerOutputChannel(): vscode.LogOutputChannel {

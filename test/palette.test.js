@@ -32,10 +32,13 @@ test('theme-independent defaults are readable on both dark and light editors', (
   }
 });
 
-test('dark and light themes meet WCAG AA text contrast', () => {
-  for (const [set, background] of [['dark', palette.backgrounds.dark], ['light', palette.backgrounds.light]]) {
+test('dark and light palettes are bright enough to read comfortably (WCAG AAA, 7:1)', () => {
+  for (const set of ['dark', 'light']) {
     for (const [name, color] of Object.entries(palette.colors[set])) {
-      assert.ok(contrast(color, background) >= 4.5, `${set} ${name} ${color} = ${contrast(color, background).toFixed(2)}`);
+      for (const background of palette.backgrounds[set]) {
+        const ratio = contrast(color, background);
+        assert.ok(ratio >= 7.0, `${set} ${name} ${color} on ${background} = ${ratio.toFixed(2)}`);
+      }
     }
   }
 });

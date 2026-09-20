@@ -8,7 +8,7 @@
 - New `declarationKeyword` semantic token type (requires `spar-ls 0.5.0`).
 - Grammar: Spar statements inside `shell { }` are no longer treated as shell arguments; `$( )` substitution, `key=value` arguments, `2>&1`, pipelines and backslash continuations are handled; generic arguments, type parameters and built-in calls (`int(...)`) are scoped; parameters named `name` or `version` are no longer scoped as package metadata.
 - A Run button on `.spar` editors, a `task` snippet, `${` and `'` auto-closing, format on save, and completion settings tuned for `spar-ls`.
-- One-time prompt to switch to the matching Spar theme.
+- Colors are now chosen for the active theme kind (bright for dark themes, deep for light themes, 7:1 contrast or better) and re-applied when the theme changes; `spar.colors.mode`, `Spar: Apply Colors for Current Theme` and `Spar: Reset Colors`.
 
 ## 0.5.0
 

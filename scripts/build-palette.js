@@ -50,13 +50,13 @@ function theme(label, type, colors, background, foreground, extra) {
 }
 
 const themes = {
-  'themes/spar-dark.json': theme('Spar Dark', 'dark', palette.colors.dark, palette.backgrounds.dark, '#C9D1D9', {
+  'themes/spar-dark.json': theme('Spar Dark', 'dark', palette.colors.dark, palette.backgrounds.themeDark, '#E6EDF3', {
     'editorCursor.foreground': '#58A6FF',
     'editorLineNumber.foreground': '#484F58',
     'editorLineNumber.activeForeground': '#8B949E',
     'editor.selectionBackground': '#264F78',
   }),
-  'themes/spar-light.json': theme('Spar Light', 'light', palette.colors.light, palette.backgrounds.light, '#24292F', {
+  'themes/spar-light.json': theme('Spar Light', 'light', palette.colors.light, palette.backgrounds.themeLight, '#1F2328', {
     'editorCursor.foreground': '#0969DA',
     'editorLineNumber.foreground': '#8C959F',
     'editorLineNumber.activeForeground': '#57606A',
@@ -76,7 +76,16 @@ manifest.contributes.themes = [
   { label: 'Spar Light', uiTheme: 'vs', path: './themes/spar-light.json' },
 ];
 
-const outputs = { ...themes, 'package.json': manifest };
+// Rules the extension applies at runtime, keyed by theme kind (see src/colorApply.ts).
+const runtime = {};
+for (const kind of ['dark', 'light']) {
+  runtime[kind] = {
+    semantic: semanticRules(palette.colors[kind]),
+    textMate: textMateRules(palette.colors[kind]).map((rule) => ({ ...rule, name: `spar:${rule.name}` })),
+  };
+}
+
+const outputs = { ...themes, 'package.json': manifest, 'src/generated/palette-rules.json': runtime };
 let stale = false;
 for (const [file, value] of Object.entries(outputs)) {
   const target = path.join(root, file);
