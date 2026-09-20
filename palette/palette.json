@@ -1,0 +1,286 @@
+{
+  "backgrounds": {
+    "universal": [
+      "#1E1E1E",
+      "#FFFFFF"
+    ],
+    "dark": "#0D1117",
+    "light": "#FFFFFF"
+  },
+  "colors": {
+    "universal": {
+      "keyword.declaration": "#9857E1",
+      "keyword.control": "#DE3179",
+      "type.builtin": "#1D8779",
+      "type.user": "#A56D0D",
+      "typeParameter": "#C75716",
+      "enumMember": "#D7471B",
+      "function.builtin": "#5D6FE0",
+      "function.user": "#197CCD",
+      "parameter": "#CA5421",
+      "property": "#4A7CB4",
+      "shell.command": "#208A44",
+      "shell.command.unresolved": "#E03A27",
+      "shell.builtin": "#188963",
+      "shell.flag": "#89790B",
+      "shell.argument": "#967344",
+      "shell.operator": "#CA32CA",
+      "shell.redirect": "#DA3C5C",
+      "shell.env": "#198499",
+      "shell.interpolation": "#0F7FB8",
+      "string": "#568536",
+      "number": "#8B62D2",
+      "namespace": "#2F848D",
+      "task": "#8E7619",
+      "taskField": "#9963B4",
+      "comment": "#7A8290"
+    },
+    "dark": {
+      "keyword.declaration": "#C39EEE",
+      "keyword.control": "#ED92B8",
+      "type.builtin": "#29C2AD",
+      "type.user": "#EC9D15",
+      "typeParameter": "#EE9968",
+      "enumMember": "#EF987D",
+      "function.builtin": "#9FAAED",
+      "function.user": "#6DB3ED",
+      "parameter": "#E99A79",
+      "property": "#93B1D3",
+      "shell.command": "#2FC661",
+      "shell.command.unresolved": "#EF958C",
+      "shell.builtin": "#23C58F",
+      "shell.flag": "#C6AD10",
+      "shell.argument": "#C7A881",
+      "shell.operator": "#E390E3",
+      "shell.redirect": "#EB95A7",
+      "shell.env": "#26BEDC",
+      "shell.interpolation": "#49B8F0",
+      "string": "#83BD5C",
+      "number": "#BBA2E4",
+      "namespace": "#56BCC7",
+      "task": "#CCAB24",
+      "taskField": "#C2A3D2",
+      "comment": "#8B949E"
+    },
+    "light": {
+      "keyword.declaration": "#8132DB",
+      "keyword.control": "#B91E5E",
+      "type.builtin": "#176D61",
+      "type.user": "#85590B",
+      "typeParameter": "#A14612",
+      "enumMember": "#AE3916",
+      "function.builtin": "#3D52DA",
+      "function.user": "#1464A5",
+      "parameter": "#A4441B",
+      "property": "#3B6391",
+      "shell.command": "#1A7037",
+      "shell.command.unresolved": "#B82A1A",
+      "shell.builtin": "#146F50",
+      "shell.flag": "#6F6209",
+      "shell.argument": "#795D37",
+      "shell.operator": "#A229A2",
+      "shell.redirect": "#B92341",
+      "shell.env": "#146A7C",
+      "shell.interpolation": "#0C6795",
+      "string": "#456B2C",
+      "number": "#7443C9",
+      "namespace": "#266A72",
+      "task": "#736014",
+      "taskField": "#804B9B",
+      "comment": "#6A737D"
+    }
+  },
+  "roles": {
+    "keyword.declaration": {
+      "semantic": [
+        "declarationKeyword"
+      ],
+      "scopes": [
+        "keyword.declaration",
+        "storage.modifier"
+      ]
+    },
+    "keyword.control": {
+      "semantic": [
+        "keyword"
+      ],
+      "scopes": [
+        "keyword.control"
+      ]
+    },
+    "type.builtin": {
+      "semantic": [
+        "type.defaultLibrary"
+      ],
+      "scopes": [
+        "support.type.builtin"
+      ]
+    },
+    "type.user": {
+      "semantic": [
+        "type",
+        "enum"
+      ],
+      "scopes": [
+        "entity.name.type"
+      ]
+    },
+    "typeParameter": {
+      "semantic": [
+        "typeParameter"
+      ],
+      "scopes": [
+        "entity.name.type.parameter"
+      ],
+      "fontStyle": "italic"
+    },
+    "enumMember": {
+      "semantic": [
+        "enumMember"
+      ],
+      "scopes": []
+    },
+    "function.builtin": {
+      "semantic": [
+        "function.defaultLibrary"
+      ],
+      "scopes": [
+        "support.function.builtin.spar"
+      ]
+    },
+    "function.user": {
+      "semantic": [
+        "function"
+      ],
+      "scopes": [
+        "entity.name.function.spar"
+      ]
+    },
+    "parameter": {
+      "semantic": [
+        "parameter"
+      ],
+      "scopes": []
+    },
+    "property": {
+      "semantic": [
+        "property"
+      ],
+      "scopes": []
+    },
+    "shell.command": {
+      "semantic": [
+        "shellCommand"
+      ],
+      "scopes": [
+        "entity.name.function.command.shell.spar"
+      ]
+    },
+    "shell.command.unresolved": {
+      "semantic": [
+        "shellCommand.unresolved"
+      ],
+      "scopes": [],
+      "fontStyle": "underline"
+    },
+    "shell.builtin": {
+      "semantic": [
+        "shellBuiltin"
+      ],
+      "scopes": [
+        "support.function.builtin.shell.spar"
+      ],
+      "fontStyle": "bold"
+    },
+    "shell.flag": {
+      "semantic": [
+        "shellFlag"
+      ],
+      "scopes": [
+        "constant.other.option.shell.spar"
+      ]
+    },
+    "shell.argument": {
+      "semantic": [
+        "shellArgument"
+      ],
+      "scopes": [
+        "string.unquoted.argument.shell.spar"
+      ]
+    },
+    "shell.operator": {
+      "semantic": [
+        "shellOperator"
+      ],
+      "scopes": [
+        "keyword.operator.shell.spar"
+      ]
+    },
+    "shell.redirect": {
+      "semantic": [
+        "shellRedirect"
+      ],
+      "scopes": [
+        "keyword.operator.redirect.shell.spar"
+      ]
+    },
+    "shell.env": {
+      "semantic": [
+        "shellEnvironment"
+      ],
+      "scopes": [
+        "variable.other.environment.shell.spar"
+      ]
+    },
+    "shell.interpolation": {
+      "semantic": [
+        "shellInterpolation"
+      ],
+      "scopes": [
+        "punctuation.definition.template-expression"
+      ],
+      "fontStyle": "bold"
+    },
+    "string": {
+      "semantic": [],
+      "scopes": [
+        "string.quoted"
+      ]
+    },
+    "number": {
+      "semantic": [],
+      "scopes": [
+        "constant.numeric"
+      ]
+    },
+    "comment": {
+      "semantic": [],
+      "scopes": [
+        "comment"
+      ],
+      "fontStyle": "italic"
+    },
+    "namespace": {
+      "semantic": [
+        "namespace",
+        "section",
+        "functionGroup"
+      ],
+      "scopes": [
+        "entity.name.namespace"
+      ]
+    },
+    "task": {
+      "semantic": [
+        "task"
+      ],
+      "scopes": []
+    },
+    "taskField": {
+      "semantic": [
+        "taskField"
+      ],
+      "scopes": []
+    }
+  }
+}
