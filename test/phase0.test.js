@@ -42,7 +42,7 @@ test('extension exposes execution command and both binary settings', () => {
   assert.ok(commands.includes('spar.execFile'));
   assert.ok(manifest.contributes.configuration.properties['spar.binaryPath']);
   assert.ok(manifest.contributes.configuration.properties['spar.serverPath']);
-  assert.equal(manifest.version, '0.4.0');
+  assert.equal(manifest.version, '0.6.0');
 });
 
 test('canonical struct, generic type, list, and error syntax is highlighted', () => {

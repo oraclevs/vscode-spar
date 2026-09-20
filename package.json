@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Scripting Language",
   "description": "Language support for Spar scripting, configuration, tasks, and packages",
-  "version": "0.4.0",
+  "version": "0.6.0",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
@@ -23,13 +23,18 @@
     "typed",
     "json",
     "language",
-    "lsp"
+    "lsp",
+    "shell",
+    "rust",
+    "developer-experience",
+    "intellisense"
   ],
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Formatters"
   ],
   "activationEvents": [
     "onLanguage:spar"
@@ -57,7 +62,11 @@
       {
         "language": "spar",
         "scopeName": "source.spar",
-        "path": "./syntaxes/spar.tmLanguage.json"
+        "path": "./syntaxes/spar.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.shell.bash.spar": "shellscript",
+          "meta.embedded.block.shell.spar": "shellscript"
+        }
       }
     ],
     "snippets": [
@@ -78,6 +87,18 @@
       {
         "command": "spar.execFile",
         "title": "Spar: Execute File"
+      },
+      {
+        "command": "spar.restartLanguageServer",
+        "title": "Spar: Restart Language Server"
+      },
+      {
+        "command": "spar.showLanguageServerVersion",
+        "title": "Spar: Show Language Server Version"
+      },
+      {
+        "command": "spar.showLanguageServerOutput",
+        "title": "Spar: Show Language Server Output"
       }
     ],
     "configuration": {
@@ -92,6 +113,17 @@
           "type": "string",
           "default": "spar-ls",
           "description": "Absolute path to the spar-ls binary, or 'spar-ls' to use PATH."
+        },
+        "spar.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Trace communication between VS Code and spar-ls."
         }
       }
     },
@@ -115,6 +147,46 @@
         "id": "functionGroup",
         "superType": "namespace",
         "description": "A functionGroup Name declaration or reference."
+      },
+      {
+        "id": "shellCommand",
+        "superType": "function",
+        "description": "An external command in native Spar shell syntax."
+      },
+      {
+        "id": "shellBuiltin",
+        "superType": "function",
+        "description": "A Sparsh/native shell builtin command."
+      },
+      {
+        "id": "shellArgument",
+        "superType": "string",
+        "description": "An argument passed to a native shell command."
+      },
+      {
+        "id": "shellFlag",
+        "superType": "property",
+        "description": "A command-line flag or option."
+      },
+      {
+        "id": "shellOperator",
+        "superType": "operator",
+        "description": "A native shell pipeline/control operator."
+      },
+      {
+        "id": "shellRedirect",
+        "superType": "operator",
+        "description": "A native shell redirection operator."
+      },
+      {
+        "id": "shellEnvironment",
+        "superType": "variable",
+        "description": "A native shell environment assignment/name."
+      },
+      {
+        "id": "shellInterpolation",
+        "superType": "variable",
+        "description": "A Spar expression interpolated into native shell syntax."
       }
     ],
     "semanticTokenScopes": [
@@ -158,24 +230,82 @@
           ],
           "taskField": [
             "support.type.property-name.task.spar"
+          ],
+          "shellCommand": [
+            "entity.name.function.command.shell.spar"
+          ],
+          "shellCommand.resolved": [
+            "support.function.command.shell.spar"
+          ],
+          "shellCommand.unresolved": [
+            "invalid.deprecated.command.shell.spar"
+          ],
+          "shellBuiltin": [
+            "support.function.builtin.shell.spar"
+          ],
+          "shellBuiltin.defaultLibrary": [
+            "support.function.builtin.shell.spar"
+          ],
+          "shellArgument": [
+            "string.unquoted.argument.shell.spar"
+          ],
+          "shellFlag": [
+            "constant.other.option.shell.spar"
+          ],
+          "shellOperator": [
+            "keyword.operator.shell.spar"
+          ],
+          "shellRedirect": [
+            "keyword.operator.redirect.shell.spar"
+          ],
+          "shellEnvironment": [
+            "variable.other.environment.shell.spar"
+          ],
+          "shellInterpolation": [
+            "variable.other.interpolation.spar"
           ]
         }
       }
-    ]
+    ],
+    "semanticTokenModifiers": [
+      {
+        "id": "resolved",
+        "description": "The referenced command was resolved in the active environment."
+      },
+      {
+        "id": "unresolved",
+        "description": "The referenced command could not be resolved in the active environment."
+      },
+      {
+        "id": "defaultLibrary",
+        "description": "The symbol is provided by Spar/Sparsh rather than user code."
+      }
+    ],
+    "configurationDefaults": {
+      "[spar]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    }
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.0"
   },
   "devDependencies": {
-    "@types/vscode": "^1.85.0",
     "@types/node": "^18.0.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.20.0",
     "typescript": "^5.0.0",
-    "esbuild": "^0.20.0"
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
   },
   "scripts": {
     "build": "node esbuild.js",
     "test": "node --test test/*.test.js",
     "watch": "node esbuild.js --watch",
     "vscode:prepublish": "node esbuild.js --production"
-  }
+  },
+  "extensionKind": [
+    "workspace"
+  ]
 }

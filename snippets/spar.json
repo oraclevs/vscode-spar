@@ -54,5 +54,82 @@
       "    ${2}",
       "}"
     ]
+  },
+  "Function": {
+    "prefix": "fn",
+    "description": "Declare a typed Spar function",
+    "body": [
+      "function ${1:name}(${2}) -> ${3:void} {",
+      "    ${4}",
+      "};"
+    ]
+  },
+  "Shell function": {
+    "prefix": "fn-shell",
+    "description": "Declare a function that returns a native shell plan",
+    "body": [
+      "function ${1:name}(${2}) -> shell {",
+      "    return shell {",
+      "        ${3:command};",
+      "    };",
+      "};"
+    ]
+  },
+  "Startup hook": {
+    "prefix": "startup",
+    "description": "Declare the canonical Sparsh startup hook",
+    "body": [
+      "function startup() -> shell {",
+      "    return shell {",
+      "        ${1:nitch};",
+      "    };",
+      "};"
+    ]
+  },
+  "Selective import": {
+    "prefix": "import-select",
+    "description": "Import selected exports from a Spar module",
+    "body": [
+      "import { ${1:symbol} } from \"${2:./module.spar}\";"
+    ]
+  },
+  "Type import": {
+    "prefix": "import-type",
+    "description": "Import selected type exports from a Spar module",
+    "body": [
+      "import type { ${1:Type} } from \"${2:./types.spar}\";"
+    ]
+  },
+  "Package import": {
+    "prefix": "import-pkg",
+    "description": "Import selected exports from stdlib or a package",
+    "body": [
+      "import pkg { ${1:symbol} } from \"${2:std/fs}\";"
+    ]
+  },
+  "Variable": {
+    "prefix": "var",
+    "description": "Declare a typed Spar variable",
+    "body": [
+      "var ${1:name}: ${2:str} = ${3:value};"
+    ]
+  },
+  "Native shell block": {
+    "prefix": "shell",
+    "description": "Create a native Spar shell plan",
+    "body": [
+      "shell {",
+      "    ${1:command};",
+      "}"
+    ]
+  },
+  "Bash shell block": {
+    "prefix": "shell-bash",
+    "description": "Create a foreign Bash shell block",
+    "body": [
+      "shell bash {",
+      "    ${1:command}",
+      "}"
+    ]
   }
 }

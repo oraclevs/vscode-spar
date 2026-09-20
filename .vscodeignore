@@ -1,9 +1,8 @@
 .vscode/**
-.claude/**
+.vscode-test/**
 node_modules/**
 src/**
-out/**/*.map
-.gitignore
-*.map
+test/**
 tsconfig.json
 esbuild.js
+*.map

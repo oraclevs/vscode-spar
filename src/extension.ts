@@ -11,6 +11,8 @@ import {
 } from 'vscode-languageclient/node';
 
 let client: LanguageClient | undefined;
+let languageServerChannel: vscode.LogOutputChannel | undefined;
+let languageServerStatus: vscode.StatusBarItem | undefined;
 
 // Fallback install locations to check when a binary isn't found on PATH.
 // GUI-launched VS Code often doesn't inherit the shell's PATH (e.g. it
@@ -72,19 +74,71 @@ function resolveBinary(configured: string, exeName: string): string {
     return configured;
 }
 
-export function activate(context: vscode.ExtensionContext): void {
-    startLanguageServer(context);
+export async function activate(context: vscode.ExtensionContext): Promise<void> {
     registerCommands(context);
+    languageServerStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+    languageServerStatus.text = '$(pulse) Spar';
+    languageServerStatus.tooltip = 'Spar language server';
+    languageServerStatus.command = 'spar.showLanguageServerVersion';
+    languageServerStatus.show();
+    context.subscriptions.push(languageServerStatus);
+    await startLanguageServer(context);
 }
 
-function startLanguageServer(context: vscode.ExtensionContext): void {
+function getOrCreateLanguageServerOutputChannel(): vscode.LogOutputChannel {
+    if (!languageServerChannel) {
+        languageServerChannel = vscode.window.createOutputChannel('Spar Language Server', { log: true });
+    }
+    return languageServerChannel;
+}
+
+function resolveSparServerPath(): string {
     const config = vscode.workspace.getConfiguration('spar');
     const configuredPath = config.get<string>('serverPath') || 'spar-ls';
-    const serverPath = resolveBinary(configuredPath, 'spar-ls');
+    return resolveBinary(configuredPath, 'spar-ls');
+}
+
+const REQUIRED_SERVER_VERSION = 'spar-ls 0.4.0';
+const REQUIRED_SERVER_BUILD = 'intelligence-core-v1';
+
+function probeLanguageServerVersion(serverPath: string): Promise<string | undefined> {
+    return new Promise((resolve) => {
+        cp.execFile(serverPath, ['--version'], (err, stdout, stderr) => {
+            if (err) {
+                resolve(undefined);
+                return;
+            }
+            resolve((stdout.trim() || stderr.trim()) || undefined);
+        });
+    });
+}
+
+async function startLanguageServer(context: vscode.ExtensionContext): Promise<void> {
+    const serverPath = resolveSparServerPath();
+    const outputChannel = getOrCreateLanguageServerOutputChannel();
+    outputChannel.appendLine(`Starting spar-ls: ${serverPath} --stdio`);
+
+    const serverVersion = await probeLanguageServerVersion(serverPath);
+    if (serverVersion) {
+        outputChannel.appendLine(`Detected ${serverVersion}`);
+        const compatible = serverVersion.includes(REQUIRED_SERVER_VERSION)
+            && serverVersion.includes(REQUIRED_SERVER_BUILD);
+        if (!compatible) {
+            void vscode.window.showWarningMessage(
+                `Spar 0.5.0 expects ${REQUIRED_SERVER_VERSION} (${REQUIRED_SERVER_BUILD}) for full IntelliSense. ` +
+                `VS Code found: ${serverVersion}`,
+                'Show Language Server Output',
+            ).then((choice) => {
+                if (choice === 'Show Language Server Output') {
+                    showLanguageServerOutput();
+                }
+            });
+        }
+    }
 
     const serverOptions: ServerOptions = {
-        run:   { command: serverPath, transport: TransportKind.stdio },
-        debug: { command: serverPath, transport: TransportKind.stdio },
+        run:   { command: serverPath, args: ['--stdio'], transport: TransportKind.stdio },
+        debug: { command: serverPath, args: ['--stdio'], transport: TransportKind.stdio },
     };
 
     const clientOptions: LanguageClientOptions = {
@@ -92,6 +146,8 @@ function startLanguageServer(context: vscode.ExtensionContext): void {
         synchronize: {
             fileEvents: vscode.workspace.createFileSystemWatcher('**/*.spar'),
         },
+        outputChannel,
+        traceOutputChannel: outputChannel,
     };
 
     client = new LanguageClient(
@@ -102,7 +158,56 @@ function startLanguageServer(context: vscode.ExtensionContext): void {
     );
 
     context.subscriptions.push(client);
-    client.start().catch((err) => showServerStartError(serverPath, err));
+    try {
+        await client.start();
+        if (languageServerStatus) {
+            languageServerStatus.text = '$(check) Spar';
+            languageServerStatus.tooltip = serverVersion
+                ? `Spar language server: ${serverVersion}`
+                : `Spar language server running: ${serverPath}`;
+        }
+    } catch (err) {
+        client = undefined;
+        if (languageServerStatus) {
+            languageServerStatus.text = '$(error) Spar';
+            languageServerStatus.tooltip = 'Spar language server failed to start';
+        }
+        await showServerStartError(serverPath, err);
+    }
+}
+
+async function restartLanguageServer(context: vscode.ExtensionContext): Promise<void> {
+    const channel = getOrCreateLanguageServerOutputChannel();
+    channel.appendLine('Restarting Spar language server…');
+    if (client) {
+        try {
+            await client.stop();
+        } finally {
+            client = undefined;
+        }
+    }
+    await startLanguageServer(context);
+}
+
+async function showLanguageServerVersion(): Promise<void> {
+    const serverPath = resolveSparServerPath();
+    cp.execFile(serverPath, ['--version'], (err, stdout, stderr) => {
+        if (err) {
+            const notFound = (err as NodeJS.ErrnoException).code === 'ENOENT';
+            vscode.window.showErrorMessage(
+                notFound
+                    ? `Couldn't run '${serverPath}'. Check spar.serverPath.`
+                    : `spar-ls --version failed: ${stderr || err.message}`,
+            );
+            return;
+        }
+        const version = stdout.trim() || stderr.trim() || 'spar-ls version unavailable';
+        vscode.window.showInformationMessage(version);
+    });
+}
+
+function showLanguageServerOutput(): void {
+    getOrCreateLanguageServerOutputChannel().show(true);
 }
 
 async function showServerStartError(serverPath: string, err: unknown): Promise<void> {
@@ -139,6 +244,14 @@ async function showServerStartError(serverPath: string, err: unknown): Promise<v
 }
 
 function registerCommands(context: vscode.ExtensionContext): void {
+    context.subscriptions.push(
+        vscode.commands.registerCommand('spar.restartLanguageServer', async () => {
+            await restartLanguageServer(context);
+        }),
+        vscode.commands.registerCommand('spar.showLanguageServerVersion', showLanguageServerVersion),
+        vscode.commands.registerCommand('spar.showLanguageServerOutput', showLanguageServerOutput),
+    );
+
     context.subscriptions.push(
         vscode.commands.registerCommand('spar.checkFile', () => {
             const editor = vscode.window.activeTextEditor;
