@@ -133,6 +133,6 @@ test('all static marketplace and language assets referenced by the manifest exis
 
 test('startup probes spar-ls version and detects stale intelligence-core servers', () => {
   assert.match(extensionSource, /probeLanguageServerVersion/);
-  assert.match(extensionSource, /intelligence-core-v1/);
-  assert.match(extensionSource, /spar-ls 0\.4\.0/);
+  assert.match(extensionSource, /checkServerCompatibility/);
+  assert.doesNotMatch(extensionSource, /intelligence-core-v1/);
 });

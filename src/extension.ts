@@ -9,6 +9,7 @@ import {
     ServerOptions,
     TransportKind,
 } from 'vscode-languageclient/node';
+import { REQUIRED_SERVER, checkServerCompatibility, parseServerVersion } from './serverVersion';
 
 let client: LanguageClient | undefined;
 let languageServerChannel: vscode.LogOutputChannel | undefined;
@@ -98,9 +99,6 @@ function resolveSparServerPath(): string {
     return resolveBinary(configuredPath, 'spar-ls');
 }
 
-const REQUIRED_SERVER_VERSION = 'spar-ls 0.4.0';
-const REQUIRED_SERVER_BUILD = 'intelligence-core-v1';
-
 function probeLanguageServerVersion(serverPath: string): Promise<string | undefined> {
     return new Promise((resolve) => {
         cp.execFile(serverPath, ['--version'], (err, stdout, stderr) => {
@@ -116,17 +114,17 @@ function probeLanguageServerVersion(serverPath: string): Promise<string | undefi
 async function startLanguageServer(context: vscode.ExtensionContext): Promise<void> {
     const serverPath = resolveSparServerPath();
     const outputChannel = getOrCreateLanguageServerOutputChannel();
-    outputChannel.appendLine(`Starting spar-ls: ${serverPath} --stdio`);
+    outputChannel.appendLine(`Starting spar-ls: ${serverPath} (stdio)`);
 
     const serverVersion = await probeLanguageServerVersion(serverPath);
     if (serverVersion) {
         outputChannel.appendLine(`Detected ${serverVersion}`);
-        const compatible = serverVersion.includes(REQUIRED_SERVER_VERSION)
-            && serverVersion.includes(REQUIRED_SERVER_BUILD);
-        if (!compatible) {
+        const compatibility = checkServerCompatibility(parseServerVersion(serverVersion));
+        if (!compatibility.ok) {
             void vscode.window.showWarningMessage(
-                `Spar 0.5.0 expects ${REQUIRED_SERVER_VERSION} (${REQUIRED_SERVER_BUILD}) for full IntelliSense. ` +
-                `VS Code found: ${serverVersion}`,
+                `Spar ${context.extension.packageJSON.version} needs spar-ls ${REQUIRED_SERVER.version} ` +
+                `(${REQUIRED_SERVER.build}) for full IntelliSense: ${compatibility.reason}. ` +
+                `Update with: cargo install --path spar-ls --force`,
                 'Show Language Server Output',
             ).then((choice) => {
                 if (choice === 'Show Language Server Output') {
@@ -136,13 +134,14 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
         }
     }
 
+    // TransportKind.stdio makes the client append `--stdio` itself.
     const serverOptions: ServerOptions = {
-        run:   { command: serverPath, args: ['--stdio'], transport: TransportKind.stdio },
-        debug: { command: serverPath, args: ['--stdio'], transport: TransportKind.stdio },
+        run:   { command: serverPath, transport: TransportKind.stdio },
+        debug: { command: serverPath, transport: TransportKind.stdio },
     };
 
     const clientOptions: LanguageClientOptions = {
-        documentSelector: [{ scheme: 'file', language: 'spar' }],
+        documentSelector: [{ scheme: 'file', language: 'spar' }, { scheme: 'untitled', language: 'spar' }],
         synchronize: {
             fileEvents: vscode.workspace.createFileSystemWatcher('**/*.spar'),
         },
