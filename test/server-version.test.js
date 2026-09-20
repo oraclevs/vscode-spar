@@ -13,8 +13,9 @@ test('parses the version line printed by spar-ls', () => {
 });
 
 test('current server is compatible; older or untagged builds are not', () => {
-  assert.equal(checkServerCompatibility(parseServerVersion('spar-ls 0.5.0 (intelligence-core-v2)')).ok, true);
+  assert.equal(checkServerCompatibility(parseServerVersion('spar-ls 0.5.1 (intelligence-core-v2)')).ok, true);
   assert.equal(checkServerCompatibility(parseServerVersion('spar-ls 0.6.1 (intelligence-core-v3)')).ok, true);
+  assert.equal(checkServerCompatibility(parseServerVersion('spar-ls 0.5.0 (intelligence-core-v2)')).ok, false, 'task completion needs 0.5.1');
   assert.equal(checkServerCompatibility(parseServerVersion('spar-ls 0.4.0 (intelligence-core-v1)')).ok, false);
   assert.equal(checkServerCompatibility(parseServerVersion('spar-ls 0.5.0')).ok, false);
   assert.equal(checkServerCompatibility(undefined).ok, false);

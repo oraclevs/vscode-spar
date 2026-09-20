@@ -1,4 +1,4 @@
-export const REQUIRED_SERVER = { version: '0.5.0', build: 'intelligence-core-v2' } as const;
+export const REQUIRED_SERVER = { version: '0.5.1', build: 'intelligence-core-v2' } as const;
 
 export interface ServerVersion {
     major: number;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1
+
+- Task syntax: `task Name` without brackets, and `run [spar|bash] [linux|macos|windows] { }` headers. The shell and OS words are scoped, `run bash` bodies are embedded bash, and bare or `run spar` bodies use the native Spar shell highlighting. The old `shell:` task field is no longer highlighted.
+- Task completion works while you type (empty bodies, half-typed fields): metadata fields, `run` variants, run-header words, `true`/`false` values, task names in `dependsOn`, and task parameters inside `${`. Requires `spar-ls 0.5.1`.
+- The `task` snippet is fixed (missing `;` after `run`), and a `runbash` snippet was added.
+- Requires `spar 0.5.0` (task syntax change) and `spar-ls 0.5.1`.
+
 ## 0.6.0
 
 - Fixed the language server failing to start: the client passed `--stdio` twice (once itself, once through the transport).

@@ -15,7 +15,7 @@ First-party editing support for **Spar**, the typed scripting and configuration 
 
 ## Requirements
 
-Install `spar` (0.4.0 or newer) and `spar-ls` (0.5.0 or newer) and make them available on `PATH`. Cargo installs under `~/.cargo/bin` are discovered automatically when VS Code is launched without your interactive shell environment. The extension warns when the language server is too old.
+Install `spar` (0.5.0 or newer) and `spar-ls` (0.5.1 or newer) and make them available on `PATH`. Cargo installs under `~/.cargo/bin` are discovered automatically when VS Code is launched without your interactive shell environment. The extension warns when the language server is too old.
 
 You can also configure explicit paths:
 

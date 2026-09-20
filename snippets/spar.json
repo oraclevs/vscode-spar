@@ -140,7 +140,16 @@
       "    description: \"${2:What it does}\";",
       "    run {",
       "        ${3:echo hello}",
-      "    }",
+      "    };",
+      "};"
+    ]
+  },
+  "Task run bash": {
+    "prefix": "runbash",
+    "description": "Add a bash run block to a task",
+    "body": [
+      "run bash {",
+      "    ${1:command}",
       "};"
     ]
   }

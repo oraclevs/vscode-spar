@@ -108,7 +108,7 @@
  ],
  "injections": {
   "L:meta.embedded.block.shell.spar": {
-   "comment": "Keep Spar ${...} and #{...} islands authoritative inside nested source.shell scopes such as quoted strings \u2014 without this, bash's own string/subshell rules swallow them as flat content before task_run_block's own patterns list ever gets a look-in.",
+   "comment": "Keep Spar ${...} and #{...} islands authoritative inside nested source.shell scopes such as quoted strings — without this, bash's own string/subshell rules swallow them as flat content before task_run_bash_block's own patterns list ever gets a look-in.",
    "patterns": [
     {
      "include": "#run_hash_escape"
@@ -372,19 +372,13 @@
   "task_declarations": {
    "comment": "Task declarations own their parameter and body regions so task-only fields do not leak into ordinary sections.",
    "name": "meta.declaration.task.spar",
-   "begin": "\\b(task)\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\])",
+   "begin": "\\b(task)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
    "beginCaptures": {
     "1": {
      "name": "keyword.declaration.task.spar"
     },
     "2": {
-     "name": "punctuation.definition.task-name.begin.spar"
-    },
-    "3": {
      "name": "entity.name.namespace.task.spar"
-    },
-    "4": {
-     "name": "punctuation.definition.task-name.end.spar"
     }
    },
    "end": "(?<=\\})",
@@ -448,7 +442,10 @@
    },
    "patterns": [
     {
-     "include": "#task_run_block"
+     "include": "#task_run_bash_block"
+    },
+    {
+     "include": "#task_run_spar_block"
     },
     {
      "include": "#task_metadata_fields"
@@ -463,21 +460,24 @@
   },
   "task_metadata_fields": {
    "name": "support.type.property-name.task.spar",
-   "match": "\\b(description|default|quiet|private|group|confirm|dependsOn|cwd|shell|env)(?=\\s*:)"
+   "match": "\\b(description|default|quiet|private|group|confirm|dependsOn|cwd|env)(?=\\s*:)"
   },
-  "task_run_block": {
-   "comment": "Raw shell recipe with Spar ${...} expression islands; the recursive brace rule mirrors the lexer's literal shell-brace depth.",
+  "task_run_bash_block": {
+   "comment": "`run bash [os] { ... }`: raw bash recipe with Spar ${...} expression islands; the recursive brace rule mirrors the lexer's literal shell-brace depth.",
    "name": "meta.embedded.block.shell.spar",
    "contentName": "source.shell",
-   "begin": "\\b(run)\\b\\s*([a-zA-Z_][a-zA-Z0-9_]*)?\\s*(\\{)",
+   "begin": "\\b(run)\\s+(bash)\\b(?:\\s+(linux|macos|windows)\\b)?\\s*(\\{)",
    "beginCaptures": {
     "1": {
      "name": "keyword.control.run.spar"
     },
     "2": {
-     "name": "constant.language.os.spar"
+     "name": "constant.language.shell.spar"
     },
     "3": {
+     "name": "constant.language.os.spar"
+    },
+    "4": {
      "name": "punctuation.section.embedded.begin.spar"
     }
    },
@@ -502,8 +502,38 @@
     }
    ]
   },
+  "task_run_spar_block": {
+   "comment": "`run [spar] [os] { ... }`: native Spar shell language, same body grammar as `shell { }`.",
+   "name": "meta.embedded.block.shell.native.spar",
+   "begin": "\\b(run)\\b(?:\\s+(spar)\\b)?(?:\\s+(linux|macos|windows)\\b)?\\s*(\\{)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.run.spar"
+    },
+    "2": {
+     "name": "constant.language.shell.spar"
+    },
+    "3": {
+     "name": "constant.language.os.spar"
+    },
+    "4": {
+     "name": "punctuation.section.embedded.begin.spar"
+    }
+   },
+   "end": "\\}(?=\\s*;)",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.embedded.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_body"
+    }
+   ]
+  },
   "run_hash_escape": {
-   "comment": "Spar's #{...} escape (lexer.rs lex_run_body) \u2014 kept verbatim by the lexer and lowered to a literal shell ${...} by task_lowering, so a developer can write a real shell parameter expansion without triggering Spar's own ${...} interpolation. Must be matched before source.shell, whose bash grammar would otherwise read the leading # as a comment. Own punctuation scope (escape-expression, not template-expression) so it doesn't share delimiter coloring with #run_interpolation \u2014 the two mean opposite things (bash resolves this one, Spar resolves that one) and should never look the same.",
+   "comment": "Spar's #{...} escape (lexer.rs lex_run_body) — kept verbatim by the lexer and lowered to a literal shell ${...} by task_lowering, so a developer can write a real shell parameter expansion without triggering Spar's own ${...} interpolation. Must be matched before source.shell, whose bash grammar would otherwise read the leading # as a comment. Own punctuation scope (escape-expression, not template-expression) so it doesn't share delimiter coloring with #run_interpolation — the two mean opposite things (bash resolves this one, Spar resolves that one) and should never look the same.",
    "name": "keyword.other.escape.spar",
    "begin": "#\\{",
    "beginCaptures": {
@@ -641,7 +671,7 @@
    }
   },
   "function_declarations": {
-   "comment": "Match 'function name(' \u2014 gives function name entity.name.function color",
+   "comment": "Match 'function name(' — gives function name entity.name.function color",
    "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
    "captures": {
     "1": {
@@ -653,7 +683,7 @@
    }
   },
   "function_calls": {
-   "comment": "Match 'name(' \u2014 gives called name entity.name.function color",
+   "comment": "Match 'name(' — gives called name entity.name.function color",
    "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()",
    "captures": {
     "1": {
@@ -723,7 +753,7 @@
    "match": "\\b(var|mut|export|import|dynamic|as|private|struct|if|else|for|in|break|continue|return|try|catch)\\b"
   },
   "contextual_keywords": {
-   "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions \u2014 matched by what follows/precedes, same discipline the parser itself uses.",
+   "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions — matched by what follows/precedes, same discipline the parser itself uses.",
    "patterns": [
     {
      "comment": "Canonical 'type Name<T> {...}' and compatibility 'type [Name]{...}' declarations.",
@@ -753,7 +783,7 @@
      }
     },
     {
-     "comment": "'import type { A, B } from \"path\";' \u2014 the type-selective import form",
+     "comment": "'import type { A, B } from \"path\";' — the type-selective import form",
      "match": "\\b(import)\\s+(type)\\b",
      "captures": {
       "1": {
@@ -770,7 +800,7 @@
      "match": "\\bfrom\\b(?=\\s*\")"
     },
     {
-     "comment": "'self::field' \u2014 self-reference inside a section's own field values",
+     "comment": "'self::field' — self-reference inside a section's own field values",
      "name": "variable.language.self.spar",
      "match": "\\bself\\b(?=\\s*::)"
     }
@@ -788,7 +818,7 @@
      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*::)"
     },
     {
-     "comment": "PascalCase identifiers in explicit type annotations, including list element types. Excludes `dependsOn: [...]`, whose bracketed list holds bare task-name references, not a type \u2014 task names are conventionally PascalCase too and would otherwise false-match the first entry as if it were a type annotation.",
+     "comment": "PascalCase identifiers in explicit type annotations, including list element types. Excludes `dependsOn: [...]`, whose bracketed list holds bare task-name references, not a type — task names are conventionally PascalCase too and would otherwise false-match the first entry as if it were a type annotation.",
      "match": "(?<!\\bdependsOn)(:)\\s*(?:\\[\\s*)?([A-Z][a-zA-Z0-9_]*)(?=\\s*(?:\\])?\\s*(?:[=;,)\\]]))",
      "captures": {
       "2": {

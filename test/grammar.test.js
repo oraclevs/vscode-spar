@@ -114,3 +114,51 @@ test('a parameter named like package metadata is still a parameter', async () =>
   assert.equal(scopeOf(lines, 0, 'name'), 'variable.other.spar');
   assert.equal(scopeOf(lines, 0, 'version'), 'variable.other.spar');
 });
+
+test('task names take no brackets and are scoped as task names', async () => {
+  const lines = await tokenize('task Build(release: bool) {\n    run { echo hi; };\n};');
+  assert.equal(scopeOf(lines, 0, 'task'), 'keyword.declaration.task.spar');
+  assert.equal(scopeOf(lines, 0, 'Build'), 'entity.name.namespace.task.spar');
+});
+
+test('run headers scope the shell and OS words', async () => {
+  const lines = await tokenize([
+    'task B {',
+    '    run bash windows {',
+    '        dir',
+    '};',
+    '    run spar linux { echo hi; };',
+    '    run macos { echo hi; };',
+    '};',
+  ].join('\n'));
+  assert.equal(scopeOf(lines, 1, 'run'), 'keyword.control.run.spar');
+  assert.equal(scopeOf(lines, 1, 'bash'), 'constant.language.shell.spar');
+  assert.equal(scopeOf(lines, 1, 'windows'), 'constant.language.os.spar');
+  assert.equal(scopeOf(lines, 4, 'spar'), 'constant.language.shell.spar');
+  assert.equal(scopeOf(lines, 4, 'linux'), 'constant.language.os.spar');
+  assert.equal(scopeOf(lines, 5, 'macos'), 'constant.language.os.spar');
+});
+
+test('run bash bodies are embedded shell; bare and spar run bodies are native Spar shell', async () => {
+  const lines = await tokenize([
+    'task B {',
+    '    run bash {',
+    '        ls -la ${dir}',
+    '};',
+    '    run {',
+    '        ls -la ${dir};',
+    '    };',
+    '};',
+  ].join('\n'));
+  const scopesOf = (line, text) => lines[line].find((t) => t.text === text).scopes;
+  assert.ok(lines[2].some((t) => t.scopes.includes('source.shell')), 'bash body is handed to source.shell');
+  assert.ok(!scopesOf(5, 'ls').includes('source.shell'), 'native body must not be source.shell');
+  assert.equal(scopeOf(lines, 5, 'ls'), 'entity.name.function.command.shell.spar');
+  assert.equal(scopeOf(lines, 5, '-la'), 'constant.other.option.shell.spar');
+});
+
+test('the removed shell task field is no longer scoped as task metadata', async () => {
+  const lines = await tokenize('task B {\n    description: "x";\n    shell: ["sh"];\n    run { true; };\n};');
+  assert.equal(scopeOf(lines, 1, 'description'), 'support.type.property-name.task.spar');
+  assert.notEqual(scopeOf(lines, 2, 'shell'), 'support.type.property-name.task.spar');
+});

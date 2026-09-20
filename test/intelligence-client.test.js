@@ -95,7 +95,7 @@ test('snippets cover current scripting, imports, startup hook, and shell functio
 });
 
 test('marketplace package version advances for the intelligence client milestone', () => {
-  assert.equal(manifest.version, '0.6.0');
+  assert.equal(manifest.version, '0.6.1');
 });
 
 test('language client uses a LogOutputChannel compatible with vscode-languageclient 9', () => {

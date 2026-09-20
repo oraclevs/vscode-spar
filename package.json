@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Scripting Language",
   "description": "Language support for Spar scripting, configuration, tasks, and packages",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
