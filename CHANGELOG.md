@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- Fixed the language server failing to start: the client passed `--stdio` twice (once itself, once through the transport).
+- The server compatibility check now reads the real `spar-ls --version` and requires `spar-ls >= 0.5.0 (intelligence-core-v2)`.
+- New fixed color system: a single palette generates the Spar Dark and Spar Light themes and language-scoped defaults, so Spar colors stay consistent on any theme. Built-in and user-defined types and functions are colored differently; declaring words and control flow differ; type parameters have their own color.
+- New `declarationKeyword` semantic token type (requires `spar-ls 0.5.0`).
+- Grammar: Spar statements inside `shell { }` are no longer treated as shell arguments; `$( )` substitution, `key=value` arguments, `2>&1`, pipelines and backslash continuations are handled; generic arguments, type parameters and built-in calls (`int(...)`) are scoped; parameters named `name` or `version` are no longer scoped as package metadata.
+- A Run button on `.spar` editors, a `task` snippet, `${` and `'` auto-closing, format on save, and completion settings tuned for `spar-ls`.
+- One-time prompt to switch to the matching Spar theme.
+
 ## 0.5.0
 
 - Added semantic-token mappings for Spar native shell commands, builtins, flags, arguments, operators, redirects, environment names and interpolation.

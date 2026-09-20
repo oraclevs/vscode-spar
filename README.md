@@ -4,16 +4,18 @@ First-party editing support for **Spar**, the typed scripting and configuration 
 
 ## Highlights
 
-- Syntax highlighting for Spar declarations, types, imports, tasks, configuration and scripting.
-- Native `shell { ... }` highlighting for commands, builtins, flags, arguments, operators, redirects, environment names and `${...}` interpolation.
-- Embedded Bash highlighting inside `shell bash { ... }` blocks.
-- `spar-ls` integration for diagnostics, formatting, hover, go-to-definition, references, workspace symbols, rename, semantic highlighting, signature help, named-argument completion, import completion and auto-import actions.
-- Snippets for functions, shell-returning functions, the canonical `startup()` hook and import forms.
-- Commands to check, execute and emit Spar files, restart the language server, show its version and open its logs.
+- **A color system with meaning.** Hue says what a token is, and the built-in modifier says where it comes from: declaring words (`var`, `function`, `export`) and control flow (`if`, `for`, `return`) differ; built-in types and functions (`int`, `str`, `List`, `int()`) differ from your own; type parameters and enum members have their own colors.
+- **Native `shell { ... }` highlighting.** Commands (resolved ones green, unresolved ones red), builtins, flags, arguments, operators, redirects, environment assignments, `${...}` interpolation and `$(...)` substitution. Ordinary Spar statements inside a shell block (`var`, `if`, `for`, calls) stay Spar.
+- **Embedded Bash** inside `shell bash { ... }` blocks.
+- **Theme independent.** Spar colors are scoped to Spar files and keep their meaning when you change theme. `Spar Dark` and `Spar Light` are included; the extension offers them once, and only once.
+- **`spar-ls` integration:** diagnostics, formatting (on save by default), hover, go-to-definition, references, workspace symbols, rename, signature help, and completion for locals, parameters, named arguments and their values, and imports.
+- **Import discovery.** Type `import pkg { ` and press Ctrl+Space to see everything the bundled `std` modules export; accepting one adds the `from "std/..."` clause for you.
+- Snippets for functions, shell-returning functions, tasks and import forms.
+- A Run button for `.spar` files, plus commands to check, emit JSON, restart the language server, show its version and open its logs.
 
 ## Requirements
 
-Install `spar` and `spar-ls` and make them available on `PATH`. Cargo installs under `~/.cargo/bin` are discovered automatically when VS Code is launched without your interactive shell environment.
+Install `spar` (0.4.0 or newer) and `spar-ls` (0.5.0 or newer) and make them available on `PATH`. Cargo installs under `~/.cargo/bin` are discovered automatically when VS Code is launched without your interactive shell environment. The extension warns when the language server is too old.
 
 You can also configure explicit paths:
 
@@ -23,6 +25,18 @@ You can also configure explicit paths:
   "spar.serverPath": "/absolute/path/to/spar-ls"
 }
 ```
+
+## Changing a color
+
+Colors live in your `settings.json` and win over the extension's defaults. For example, to make shell flags brighter:
+
+```json
+"editor.semanticTokenColorCustomizations": {
+  "rules": { "shellFlag:spar": "#FFD866" }
+}
+```
+
+Selectors follow `tokenType.modifier:spar`: `keyword`, `declarationKeyword`, `type`, `type.defaultLibrary`, `function`, `function.defaultLibrary`, `parameter`, `shellCommand`, `shellCommand.unresolved`, `shellBuiltin`, `shellFlag`, `shellArgument`, `shellOperator`, `shellRedirect`, `shellEnvironment`, `shellInterpolation`.
 
 ## IntelliSense
 
