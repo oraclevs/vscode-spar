@@ -50,9 +50,7 @@ test('extension declares the intelligence-core shell semantic token contract', (
 test('native shell and foreign bash blocks have distinct TextMate grammars', () => {
   assert.ok(grammar.repository.native_shell_block, 'missing native shell block grammar');
   assert.ok(grammar.repository.foreign_bash_shell_block, 'missing shell bash embedded grammar');
-  assert.ok(grammar.repository.native_shell_command, 'missing native shell command grammar');
   assert.ok(grammar.repository.native_shell_flag, 'missing native shell flag grammar');
-  assert.ok(grammar.repository.native_shell_environment, 'missing native shell env grammar');
   assert.ok(grammar.repository.native_shell_interpolation, 'missing native shell interpolation grammar');
 
   const grammarContribution = manifest.contributes.grammars.find((item) => item.language === 'spar');
@@ -105,15 +103,14 @@ test('language client uses a LogOutputChannel compatible with vscode-languagecli
   assert.match(extensionSource, /createOutputChannel\('Spar Language Server',\s*\{\s*log:\s*true\s*\}\)/);
 });
 
-test('native shell fallback scopes classify commands, builtins, flags, env and interpolation', () => {
+test('native shell block delimiters and statement rules exist (behavior is covered by grammar.test.js)', () => {
   assert.match('shell {', new RegExp(grammar.repository.native_shell_block.begin));
   assert.doesNotMatch('shell bash {', new RegExp(grammar.repository.native_shell_block.begin));
   assert.match('shell bash {', new RegExp(grammar.repository.foreign_bash_shell_block.begin));
 
-  assert.match('ffmpeg -i video.mp4;', new RegExp(grammar.repository.native_shell_command.match));
-  assert.match('cd ~/Projects;', new RegExp(grammar.repository.native_shell_builtin.match));
   assert.match('-c:v', new RegExp(grammar.repository.native_shell_flag.match));
-  assert.match('RUST_LOG=debug', new RegExp(grammar.repository.native_shell_environment.match));
+  assert.ok(grammar.repository.native_shell_command_statement, 'missing native shell command statement rule');
+  assert.ok(grammar.repository.native_shell_builtin_statement, 'missing native shell builtin statement rule');
   assert.match('${input}', new RegExp(grammar.repository.native_shell_interpolation.begin));
 });
 

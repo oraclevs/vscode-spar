@@ -1,1087 +1,1434 @@
 {
-  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
-  "name": "Spar",
-  "scopeName": "source.spar",
-  "fileTypes": [
-    "spar"
-  ],
-  "patterns": [
-    {
-      "include": "#shebang"
-    },
-    {
-      "include": "#file_pragmas"
-    },
-    {
-      "include": "#comments"
-    },
-    {
-      "include": "#package_metadata"
-    },
-    {
-      "include": "#foreign_bash_shell_block"
-    },
-    {
-      "include": "#native_shell_block"
-    },
-    {
-      "include": "#strings"
-    },
-    {
-      "include": "#boolean_constants"
-    },
-    {
-      "include": "#task_declarations"
-    },
-    {
-      "include": "#enum_declarations"
-    },
-    {
-      "include": "#function_group_declarations"
-    },
-    {
-      "include": "#function_declarations"
-    },
-    {
-      "include": "#struct_declarations"
-    },
-    {
-      "include": "#type_declarations"
-    },
-    {
-      "include": "#variable_declarations"
-    },
-    {
-      "include": "#iteration_bindings"
-    },
-    {
-      "include": "#catch_bindings"
-    },
-    {
-      "include": "#assignment_targets"
-    },
-    {
-      "include": "#symbol_references"
-    },
-    {
-      "include": "#contextual_keywords"
-    },
-    {
-      "include": "#keywords"
-    },
-    {
-      "include": "#types"
-    },
-    {
-      "include": "#function_calls"
-    },
-    {
-      "include": "#sections"
-    },
-    {
-      "include": "#numbers"
-    },
-    {
-      "include": "#scope_operator"
-    },
-    {
-      "include": "#operators"
-    },
-    {
-      "include": "#identifiers"
-    }
-  ],
-  "injections": {
-    "L:meta.embedded.block.shell.spar": {
-      "comment": "Keep Spar ${...} and #{...} islands authoritative inside nested source.shell scopes such as quoted strings \u2014 without this, bash's own string/subshell rules swallow them as flat content before task_run_block's own patterns list ever gets a look-in.",
-      "patterns": [
-        {
-          "include": "#run_hash_escape"
-        },
-        {
-          "include": "#run_interpolation"
-        }
-      ]
-    }
+ "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+ "name": "Spar",
+ "scopeName": "source.spar",
+ "fileTypes": [
+  "spar"
+ ],
+ "patterns": [
+  {
+   "include": "#shebang"
   },
-  "repository": {
-    "shebang": {
-      "name": "comment.line.shebang.spar",
-      "match": "\\A#!.*$"
-    },
-    "file_pragmas": {
-      "comment": "File pragmas are only valid as the first item in a Spar file.",
-      "patterns": [
-        {
-          "name": "meta.preprocessor.load-env.spar",
-          "begin": "\\A(@)(LoadEnv)\\b\\s*(\\()",
-          "beginCaptures": {
-            "1": {
-              "name": "punctuation.definition.directive.spar"
-            },
-            "2": {
-              "name": "keyword.other.directive.spar"
-            },
-            "3": {
-              "name": "punctuation.definition.arguments.begin.spar"
-            }
-          },
-          "end": "(\\))",
-          "endCaptures": {
-            "1": {
-              "name": "punctuation.definition.arguments.end.spar"
-            }
-          },
-          "patterns": [
-            {
-              "include": "#strings"
-            }
-          ]
-        },
-        {
-          "match": "\\A(@)(SchemaFile|LoadEnv)\\b",
-          "captures": {
-            "1": {
-              "name": "punctuation.definition.directive.spar"
-            },
-            "2": {
-              "name": "keyword.other.directive.spar"
-            }
-          }
-        }
-      ]
-    },
-    "comments": {
-      "patterns": [
-        {
-          "include": "#block_comment"
-        },
-        {
-          "include": "#line_comment"
-        }
-      ]
-    },
-    "block_comment": {
-      "name": "comment.block.spar",
-      "begin": "/\\*",
-      "end": "\\*/",
-      "patterns": [
-        {
-          "include": "#block_comment"
-        }
-      ]
-    },
-    "line_comment": {
-      "name": "comment.line.double-slash.spar",
-      "match": "//.*$"
-    },
-    "strings": {
-      "name": "string.quoted.double.spar",
-      "begin": "\"",
-      "end": "\"",
-      "patterns": [
-        {
-          "name": "meta.embedded.expression.spar",
-          "begin": "\\$\\{",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.definition.template-expression.begin.spar"
-            }
-          },
-          "end": "\\}",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.template-expression.end.spar"
-            }
-          },
-          "patterns": [
-            {
-              "include": "$self"
-            }
-          ]
-        },
-        {
-          "name": "constant.character.escape.spar",
-          "match": "\\\\."
-        }
-      ]
-    },
-    "boolean_constants": {
-      "name": "constant.language.boolean.spar",
-      "match": "\\b(true|false)\\b"
-    },
-    "package_metadata": {
-      "comment": "Reserved package manifest and generated lockfile vocabulary. The LSP supplies filename-aware validation and completion; these scopes provide immediate fallback highlighting.",
-      "patterns": [
-        {
-          "match": "\\b(struct)\\s+(Package|Dependencies|Overrides|Lock)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.declaration.struct.spar"
-            },
-            "2": {
-              "name": "entity.name.namespace.package-metadata.spar"
-            }
-          }
-        },
-        {
-          "name": "entity.name.namespace.package-metadata.spar",
-          "match": "(?<=\\[)(Package|Dependencies|Overrides|Lock)(?=\\])"
-        },
-        {
-          "name": "support.type.package-metadata.spar",
-          "match": "\\b(SparPackage|SparPackageLock|SparLockedPackage|SparLockedDependency)\\b"
-        },
-        {
-          "name": "support.type.property-name.package-metadata.spar",
-          "match": "\\b(name|version|kind|entry|formatVersion|root|packages|id|sourceKind|sourceLocation|revision|integrity|dependencies|alias|packageId)(?=\\s*(?::|=))"
-        },
-        {
-          "name": "string.quoted.double.dependency.spar",
-          "begin": "\"(?=(?:github|path):)",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.definition.string.begin.spar"
-            }
-          },
-          "end": "\"",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.string.end.spar"
-            }
-          },
-          "patterns": [
-            {
-              "name": "storage.modifier.package-source.spar",
-              "match": "\\b(github|path)(?=:)"
-            },
-            {
-              "name": "punctuation.separator.package-source.spar",
-              "match": ":|[@#]"
-            },
-            {
-              "include": "#strings"
-            }
-          ]
-        }
-      ]
-    },
-    "variable_declarations": {
-      "patterns": [
-        {
-          "match": "\\b(var)\\s+(mut)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-          "captures": {
-            "1": {
-              "name": "keyword.declaration.variable.spar"
-            },
-            "2": {
-              "name": "storage.modifier.mutable.spar"
-            },
-            "3": {
-              "name": "variable.other.declaration.spar"
-            }
-          }
-        },
-        {
-          "match": "\\b(var)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-          "captures": {
-            "1": {
-              "name": "keyword.declaration.variable.spar"
-            },
-            "2": {
-              "name": "variable.other.declaration.spar"
-            }
-          }
-        }
-      ]
-    },
-    "iteration_bindings": {
-      "patterns": [
-        {
-          "match": "\\b(for)\\s*(\\()\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(,)\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\))\\s*(in)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.control.loop.spar"
-            },
-            "2": {
-              "name": "punctuation.definition.parameters.begin.spar"
-            },
-            "3": {
-              "name": "variable.other.loop.spar"
-            },
-            "4": {
-              "name": "punctuation.separator.parameters.spar"
-            },
-            "5": {
-              "name": "variable.other.loop.spar"
-            },
-            "6": {
-              "name": "punctuation.definition.parameters.end.spar"
-            },
-            "7": {
-              "name": "keyword.control.loop.spar"
-            }
-          }
-        },
-        {
-          "match": "\\b(for)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s+(in)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.control.loop.spar"
-            },
-            "2": {
-              "name": "variable.other.loop.spar"
-            },
-            "3": {
-              "name": "keyword.control.loop.spar"
-            }
-          }
-        }
-      ]
-    },
-    "catch_bindings": {
-      "match": "\\b(catch)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\{)",
-      "captures": {
-        "1": {
-          "name": "keyword.control.exception.catch.spar"
-        },
-        "2": {
-          "name": "variable.other.exception.spar"
-        }
-      }
-    },
-    "assignment_targets": {
-      "name": "variable.other.assignment.spar",
-      "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*=(?!=))"
-    },
-    "task_declarations": {
-      "comment": "Task declarations own their parameter and body regions so task-only fields do not leak into ordinary sections.",
-      "name": "meta.declaration.task.spar",
-      "begin": "\\b(task)\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\])",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.declaration.task.spar"
-        },
-        "2": {
-          "name": "punctuation.definition.task-name.begin.spar"
-        },
-        "3": {
-          "name": "entity.name.namespace.task.spar"
-        },
-        "4": {
-          "name": "punctuation.definition.task-name.end.spar"
-        }
-      },
-      "end": "(?<=\\})",
-      "patterns": [
-        {
-          "include": "#task_parameters"
-        },
-        {
-          "include": "#task_body"
-        }
-      ]
-    },
-    "task_parameters": {
-      "name": "meta.parameters.task.spar",
-      "begin": "\\(",
-      "beginCaptures": {
-        "0": {
-          "name": "punctuation.definition.parameters.begin.spar"
-        }
-      },
-      "end": "\\)",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.definition.parameters.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "name": "keyword.operator.variadic.spar",
-          "match": "\\*(?=\\s*[a-zA-Z_][a-zA-Z0-9_]*\\s*:)"
-        },
-        {
-          "name": "variable.parameter.spar",
-          "match": "[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*:)"
-        },
-        {
-          "name": "punctuation.separator.type-annotation.spar",
-          "match": ":"
-        },
-        {
-          "include": "#balanced_parentheses"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "task_body": {
-      "name": "meta.block.task.spar",
-      "begin": "\\{",
-      "beginCaptures": {
-        "0": {
-          "name": "punctuation.section.block.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.section.block.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#task_run_block"
-        },
-        {
-          "include": "#task_metadata_fields"
-        },
-        {
-          "include": "#balanced_braces"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "task_metadata_fields": {
-      "name": "support.type.property-name.task.spar",
-      "match": "\\b(description|default|quiet|private|group|confirm|dependsOn|cwd|shell|env)(?=\\s*:)"
-    },
-    "task_run_block": {
-      "comment": "Raw shell recipe with Spar ${...} expression islands; the recursive brace rule mirrors the lexer's literal shell-brace depth.",
-      "name": "meta.embedded.block.shell.spar",
-      "contentName": "source.shell",
-      "begin": "\\b(run)\\b\\s*([a-zA-Z_][a-zA-Z0-9_]*)?\\s*(\\{)",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.control.run.spar"
-        },
-        "2": {
-          "name": "constant.language.os.spar"
-        },
-        "3": {
-          "name": "punctuation.section.embedded.begin.spar"
-        }
-      },
-      "end": "\\}(?=\\s*;)",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.section.embedded.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#run_hash_escape"
-        },
-        {
-          "include": "#run_interpolation"
-        },
-        {
-          "include": "#run_shell_braces"
-        },
-        {
-          "include": "source.shell"
-        }
-      ]
-    },
-    "run_hash_escape": {
-      "comment": "Spar's #{...} escape (lexer.rs lex_run_body) \u2014 kept verbatim by the lexer and lowered to a literal shell ${...} by task_lowering, so a developer can write a real shell parameter expansion without triggering Spar's own ${...} interpolation. Must be matched before source.shell, whose bash grammar would otherwise read the leading # as a comment. Own punctuation scope (escape-expression, not template-expression) so it doesn't share delimiter coloring with #run_interpolation \u2014 the two mean opposite things (bash resolves this one, Spar resolves that one) and should never look the same.",
-      "name": "keyword.other.escape.spar",
-      "begin": "#\\{",
-      "beginCaptures": {
-        "0": {
-          "name": "punctuation.definition.escape-expression.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.definition.escape-expression.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#balanced_braces"
-        }
-      ]
-    },
-    "run_interpolation": {
-      "name": "meta.embedded.expression.spar",
-      "begin": "(?<!\\$)\\$\\{",
-      "beginCaptures": {
-        "0": {
-          "name": "punctuation.definition.template-expression.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.definition.template-expression.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#balanced_braces"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "run_shell_braces": {
-      "contentName": "source.shell",
-      "begin": "\\{",
-      "end": "\\}",
-      "patterns": [
-        {
-          "include": "#run_hash_escape"
-        },
-        {
-          "include": "#run_interpolation"
-        },
-        {
-          "include": "#run_shell_braces"
-        },
-        {
-          "include": "source.shell"
-        }
-      ]
-    },
-    "balanced_braces": {
-      "begin": "\\{",
-      "end": "\\}",
-      "patterns": [
-        {
-          "include": "#balanced_braces"
-        },
-        {
-          "include": "#balanced_parentheses"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "balanced_parentheses": {
-      "begin": "\\(",
-      "end": "\\)",
-      "patterns": [
-        {
-          "include": "#balanced_parentheses"
-        },
-        {
-          "include": "#balanced_braces"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "enum_declarations": {
-      "name": "meta.declaration.enum.spar",
-      "begin": "\\b(enum)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\{)",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.declaration.enum.spar"
-        },
-        "2": {
-          "name": "entity.name.type.enum.spar"
-        },
-        "3": {
-          "name": "punctuation.section.enum.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.section.enum.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "name": "constant.other.enum.spar",
-          "match": "[a-zA-Z_][a-zA-Z0-9_]*"
-        },
-        {
-          "name": "punctuation.separator.enum.spar",
-          "match": ","
-        },
-        {
-          "include": "#comments"
-        }
-      ]
-    },
-    "function_group_declarations": {
-      "match": "\\b(functionGroup)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\{)",
-      "captures": {
-        "1": {
-          "name": "keyword.declaration.function-group.spar"
-        },
-        "2": {
-          "name": "entity.name.namespace.function-group.spar"
-        }
-      }
-    },
-    "function_declarations": {
-      "comment": "Match 'function name(' \u2014 gives function name entity.name.function color",
-      "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
-      "captures": {
-        "1": {
-          "name": "keyword.declaration.function.spar"
-        },
-        "2": {
-          "name": "entity.name.function.spar"
-        }
-      }
-    },
-    "function_calls": {
-      "comment": "Match 'name(' \u2014 gives called name entity.name.function color",
-      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()",
-      "captures": {
-        "1": {
-          "name": "entity.name.function.spar"
-        }
-      }
-    },
-    "struct_declarations": {
-      "name": "meta.declaration.struct.spar",
-      "begin": "\\b(struct)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s*(:)\\s*([a-zA-Z_][a-zA-Z0-9_]*))?",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.declaration.struct.spar"
-        },
-        "2": {
-          "name": "entity.name.namespace.spar"
-        },
-        "3": {
-          "name": "punctuation.separator.type-annotation.spar"
-        },
-        "4": {
-          "name": "support.type.spar"
-        }
-      },
-      "end": "(?<=\\})",
-      "patterns": [
-        {
-          "include": "#comments"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "type_declarations": {
-      "comment": "Type and schema declaration names use the standard entity.name.type scope.",
-      "patterns": [
-        {
-          "match": "\\b(type)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*(?:<|\\{))",
-          "captures": {
-            "1": {
-              "name": "keyword.declaration.type.spar"
-            },
-            "2": {
-              "name": "entity.name.type.spar"
-            }
-          }
-        },
-        {
-          "match": "\\b(type|Schema|SchemaFrom)\\??\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)",
-          "captures": {
-            "1": {
-              "name": "keyword.declaration.type.spar"
-            },
-            "2": {
-              "name": "punctuation.definition.type.begin.spar"
-            },
-            "3": {
-              "name": "entity.name.type.spar"
-            }
-          }
-        }
-      ]
-    },
-    "keywords": {
-      "name": "keyword.control.spar",
-      "match": "\\b(var|mut|export|import|dynamic|as|private|struct|if|else|for|in|break|continue|return|try|catch)\\b"
-    },
-    "contextual_keywords": {
-      "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions \u2014 matched by what follows/precedes, same discipline the parser itself uses.",
-      "patterns": [
-        {
-          "comment": "Canonical 'type Name<T> {...}' and compatibility 'type [Name]{...}' declarations.",
-          "name": "keyword.declaration.type.spar",
-          "match": "\\btype\\b(?=\\s*(?:\\[|[a-zA-Z_][a-zA-Z0-9_]*\\s*(?:<|\\{)))"
-        },
-        {
-          "comment": "'Schema [Name]{...}' / 'Schema? [Name]{...}' declarations",
-          "name": "keyword.declaration.type.spar",
-          "match": "\\bSchema\\b(?=\\s*[\\[?])"
-        },
-        {
-          "comment": "'SchemaFrom [Name, Type];' / 'SchemaFrom? [Name, Type];'",
-          "name": "keyword.declaration.type.spar",
-          "match": "\\bSchemaFrom\\b(?=\\s*[\\[?])"
-        },
-        {
-          "comment": "'import asPartOf \"path\";'",
-          "match": "\\b(import)\\s+(asPartOf)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.control.spar"
-            },
-            "2": {
-              "name": "keyword.control.import.spar"
-            }
-          }
-        },
-        {
-          "comment": "'import type { A, B } from \"path\";' \u2014 the type-selective import form",
-          "match": "\\b(import)\\s+(type)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.control.spar"
-            },
-            "2": {
-              "name": "keyword.declaration.type.spar"
-            }
-          }
-        },
-        {
-          "comment": "'import { A, B } from \"path\";' / 'import type { A } from \"path\";'",
-          "name": "keyword.control.import.spar",
-          "match": "\\bfrom\\b(?=\\s*\")"
-        },
-        {
-          "comment": "'self::field' \u2014 self-reference inside a section's own field values",
-          "name": "variable.language.self.spar",
-          "match": "\\bself\\b(?=\\s*::)"
-        }
-      ]
-    },
-    "types": {
-      "name": "support.type.builtin.spar",
-      "match": "\\b(int|float|str|bool|List|error|section|void|shell)\\b"
-    },
-    "symbol_references": {
-      "patterns": [
-        {
-          "comment": "A bare qualifier is syntactically special even though TextMate cannot know whether it names an enum, function group, section, or import alias.",
-          "name": "entity.name.namespace.spar",
-          "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*::)"
-        },
-        {
-          "comment": "PascalCase identifiers in explicit type annotations, including list element types. Excludes `dependsOn: [...]`, whose bracketed list holds bare task-name references, not a type \u2014 task names are conventionally PascalCase too and would otherwise false-match the first entry as if it were a type annotation.",
-          "match": "(?<!\\bdependsOn)(:)\\s*(?:\\[\\s*)?([A-Z][a-zA-Z0-9_]*)(?=\\s*(?:\\])?\\s*(?:[=;,)\\]]))",
-          "captures": {
-            "2": {
-              "name": "support.type.spar"
-            }
-          }
-        },
-        {
-          "comment": "Function return types and section type bindings are both unambiguous after an arrow.",
-          "match": "(->)\\s*([A-Z][a-zA-Z0-9_]*)",
-          "captures": {
-            "2": {
-              "name": "support.type.spar"
-            }
-          }
-        }
-      ]
-    },
-    "sections": {
-      "name": "entity.name.namespace.spar",
-      "match": "(?<=\\[)[a-zA-Z_][a-zA-Z0-9_.]*(?=\\])"
-    },
-    "numbers": {
-      "patterns": [
-        {
-          "name": "constant.numeric.float.spar",
-          "match": "\\b[0-9]+\\.[0-9]+\\b"
-        },
-        {
-          "name": "constant.numeric.integer.spar",
-          "match": "\\b[0-9]+\\b"
-        }
-      ]
-    },
-    "scope_operator": {
-      "name": "keyword.operator.scope.spar",
-      "match": "::"
-    },
-    "operators": {
-      "patterns": [
-        {
-          "name": "keyword.operator.arrow.spar",
-          "comment": "Function return types AND a section's '-> TypeName' binding",
-          "match": "->"
-        },
-        {
-          "name": "keyword.operator.null-coalesce.spar",
-          "match": "\\?\\?"
-        },
-        {
-          "name": "keyword.operator.optional.spar",
-          "match": "\\?"
-        },
-        {
-          "name": "keyword.operator.spread.spar",
-          "match": "\\.\\.\\."
-        },
-        {
-          "name": "keyword.operator.comparison.spar",
-          "match": "==|!=|<=|>=|<|>"
-        },
-        {
-          "name": "keyword.operator.logical.spar",
-          "match": "&&|\\|\\||!"
-        },
-        {
-          "name": "keyword.operator.assignment.spar",
-          "match": "(?<![=!<>])=(?!=)"
-        },
-        {
-          "name": "punctuation.separator.spar",
-          "match": "[;,]"
-        }
-      ]
-    },
-    "identifiers": {
-      "name": "variable.other.spar",
-      "match": "[a-zA-Z_][a-zA-Z0-9_]*"
-    },
-    "foreign_bash_shell_block": {
-      "name": "meta.embedded.block.shell.bash.spar",
-      "contentName": "source.shell",
-      "begin": "\\b(shell)\\s+(bash)\\s*(\\{)",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.control.shell.spar"
-        },
-        "2": {
-          "name": "constant.language.shell-name.spar"
-        },
-        "3": {
-          "name": "punctuation.section.embedded.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.section.embedded.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#native_shell_interpolation"
-        },
-        {
-          "include": "#foreign_bash_shell_braces"
-        },
-        {
-          "include": "source.shell"
-        }
-      ]
-    },
-    "foreign_bash_shell_braces": {
-      "contentName": "source.shell",
-      "begin": "\\{",
-      "end": "\\}",
-      "patterns": [
-        {
-          "include": "#native_shell_interpolation"
-        },
-        {
-          "include": "#foreign_bash_shell_braces"
-        },
-        {
-          "include": "source.shell"
-        }
-      ]
-    },
-    "native_shell_block": {
-      "name": "meta.embedded.block.shell.native.spar",
-      "begin": "\\b(shell)\\s*(\\{)",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.control.shell.spar"
-        },
-        "2": {
-          "name": "punctuation.section.embedded.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.section.embedded.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#native_shell_interpolation"
-        },
-        {
-          "include": "#native_shell_comment"
-        },
-        {
-          "include": "#native_shell_double_string"
-        },
-        {
-          "include": "#native_shell_single_string"
-        },
-        {
-          "include": "#native_shell_redirect"
-        },
-        {
-          "include": "#native_shell_operator"
-        },
-        {
-          "include": "#native_shell_environment"
-        },
-        {
-          "include": "#native_shell_builtin"
-        },
-        {
-          "include": "#native_shell_command"
-        },
-        {
-          "include": "#native_shell_flag"
-        },
-        {
-          "include": "#native_shell_braces"
-        },
-        {
-          "include": "#native_shell_argument"
-        }
-      ]
-    },
-    "native_shell_braces": {
-      "begin": "\\{",
-      "end": "\\}",
-      "patterns": [
-        {
-          "include": "#native_shell_interpolation"
-        },
-        {
-          "include": "#native_shell_comment"
-        },
-        {
-          "include": "#native_shell_double_string"
-        },
-        {
-          "include": "#native_shell_single_string"
-        },
-        {
-          "include": "#native_shell_redirect"
-        },
-        {
-          "include": "#native_shell_operator"
-        },
-        {
-          "include": "#native_shell_environment"
-        },
-        {
-          "include": "#native_shell_builtin"
-        },
-        {
-          "include": "#native_shell_command"
-        },
-        {
-          "include": "#native_shell_flag"
-        },
-        {
-          "include": "#native_shell_braces"
-        },
-        {
-          "include": "#native_shell_argument"
-        }
-      ]
-    },
-    "native_shell_interpolation": {
-      "name": "meta.embedded.expression.spar",
-      "begin": "(?<!\\$)\\$\\{",
-      "beginCaptures": {
-        "0": {
-          "name": "punctuation.definition.template-expression.begin.spar"
-        }
-      },
-      "end": "\\}",
-      "endCaptures": {
-        "0": {
-          "name": "punctuation.definition.template-expression.end.spar"
-        }
-      },
-      "patterns": [
-        {
-          "include": "#balanced_braces"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "native_shell_comment": {
-      "name": "comment.line.number-sign.shell.spar",
-      "match": "#.*$"
-    },
-    "native_shell_double_string": {
-      "name": "string.quoted.double.shell.spar",
-      "begin": "\"",
-      "end": "\"",
-      "patterns": [
-        {
-          "name": "constant.character.escape.shell.spar",
-          "match": "\\\\."
-        },
-        {
-          "include": "#native_shell_interpolation"
-        }
-      ]
-    },
-    "native_shell_single_string": {
-      "name": "string.quoted.single.shell.spar",
-      "begin": "'",
-      "end": "'"
-    },
-    "native_shell_redirect": {
-      "name": "keyword.operator.redirect.shell.spar",
-      "match": "(?:\\d*)(?:>>?|<<?|&>>?|<>|>&)"
-    },
-    "native_shell_operator": {
-      "name": "keyword.operator.shell.spar",
-      "match": "&&|\\|\\||\\||;"
-    },
-    "native_shell_environment": {
-      "name": "variable.other.environment.shell.spar",
-      "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?==)"
-    },
-    "native_shell_builtin": {
-      "match": "(^|(?<=[;|&]))\\s*(cd|pwd|dirs|pushd|popd|alias|unalias|export|unset|source|reload|exit|logout|exec|history|jobs|fg|bg|wait|disown|kill|which|type|command|builtin|hash|echo|printf|read|umask|ulimit|help|deactivate|path)\\b",
-      "captures": {
-        "2": {
-          "name": "support.function.builtin.shell.spar"
-        }
-      }
-    },
-    "native_shell_command": {
-      "comment": "Lexical fallback only. spar-ls semantic tokens refine resolved/unresolved command validity.",
-      "match": "(^|(?<=[;|&]))\\s*(?!var\\b|mut\\b|if\\b|else\\b|for\\b|in\\b|return\\b|try\\b|catch\\b)([A-Za-z_./~][A-Za-z0-9_./~:+-]*)",
-      "captures": {
-        "2": {
-          "name": "entity.name.function.command.shell.spar"
-        }
-      }
-    },
-    "native_shell_flag": {
-      "name": "constant.other.option.shell.spar",
-      "match": "(?<![A-Za-z0-9_])--?[A-Za-z0-9][A-Za-z0-9:_-]*(?:=[^\\s;|&<>]+)?"
-    },
-    "native_shell_argument": {
-      "name": "string.unquoted.argument.shell.spar",
-      "match": "(?<![A-Za-z0-9_])(?:~?/)?[A-Za-z0-9_./:@%+=,-]+(?![A-Za-z0-9_])"
-    }
+  {
+   "include": "#file_pragmas"
+  },
+  {
+   "include": "#comments"
+  },
+  {
+   "include": "#package_metadata"
+  },
+  {
+   "include": "#foreign_bash_shell_block"
+  },
+  {
+   "include": "#native_shell_block"
+  },
+  {
+   "include": "#command_substitution"
+  },
+  {
+   "include": "#strings"
+  },
+  {
+   "include": "#boolean_constants"
+  },
+  {
+   "include": "#task_declarations"
+  },
+  {
+   "include": "#enum_declarations"
+  },
+  {
+   "include": "#function_group_declarations"
+  },
+  {
+   "include": "#generic_parameter_lists"
+  },
+  {
+   "include": "#function_declarations"
+  },
+  {
+   "include": "#struct_declarations"
+  },
+  {
+   "include": "#type_declarations"
+  },
+  {
+   "include": "#type_annotation"
+  },
+  {
+   "include": "#variable_declarations"
+  },
+  {
+   "include": "#iteration_bindings"
+  },
+  {
+   "include": "#catch_bindings"
+  },
+  {
+   "include": "#assignment_targets"
+  },
+  {
+   "include": "#symbol_references"
+  },
+  {
+   "include": "#contextual_keywords"
+  },
+  {
+   "include": "#declaration_keywords"
+  },
+  {
+   "include": "#keywords"
+  },
+  {
+   "include": "#builtin_function_calls"
+  },
+  {
+   "include": "#types"
+  },
+  {
+   "include": "#function_calls"
+  },
+  {
+   "include": "#sections"
+  },
+  {
+   "include": "#numbers"
+  },
+  {
+   "include": "#scope_operator"
+  },
+  {
+   "include": "#operators"
+  },
+  {
+   "include": "#identifiers"
   }
+ ],
+ "injections": {
+  "L:meta.embedded.block.shell.spar": {
+   "comment": "Keep Spar ${...} and #{...} islands authoritative inside nested source.shell scopes such as quoted strings \u2014 without this, bash's own string/subshell rules swallow them as flat content before task_run_block's own patterns list ever gets a look-in.",
+   "patterns": [
+    {
+     "include": "#run_hash_escape"
+    },
+    {
+     "include": "#run_interpolation"
+    }
+   ]
+  }
+ },
+ "repository": {
+  "shebang": {
+   "name": "comment.line.shebang.spar",
+   "match": "\\A#!.*$"
+  },
+  "file_pragmas": {
+   "comment": "File pragmas are only valid as the first item in a Spar file.",
+   "patterns": [
+    {
+     "name": "meta.preprocessor.load-env.spar",
+     "begin": "\\A(@)(LoadEnv)\\b\\s*(\\()",
+     "beginCaptures": {
+      "1": {
+       "name": "punctuation.definition.directive.spar"
+      },
+      "2": {
+       "name": "keyword.other.directive.spar"
+      },
+      "3": {
+       "name": "punctuation.definition.arguments.begin.spar"
+      }
+     },
+     "end": "(\\))",
+     "endCaptures": {
+      "1": {
+       "name": "punctuation.definition.arguments.end.spar"
+      }
+     },
+     "patterns": [
+      {
+       "include": "#strings"
+      }
+     ]
+    },
+    {
+     "match": "\\A(@)(SchemaFile|LoadEnv)\\b",
+     "captures": {
+      "1": {
+       "name": "punctuation.definition.directive.spar"
+      },
+      "2": {
+       "name": "keyword.other.directive.spar"
+      }
+     }
+    }
+   ]
+  },
+  "comments": {
+   "patterns": [
+    {
+     "include": "#block_comment"
+    },
+    {
+     "include": "#line_comment"
+    }
+   ]
+  },
+  "block_comment": {
+   "name": "comment.block.spar",
+   "begin": "/\\*",
+   "end": "\\*/",
+   "patterns": [
+    {
+     "include": "#block_comment"
+    }
+   ]
+  },
+  "line_comment": {
+   "name": "comment.line.double-slash.spar",
+   "match": "//.*$"
+  },
+  "strings": {
+   "name": "string.quoted.double.spar",
+   "begin": "\"",
+   "end": "\"",
+   "patterns": [
+    {
+     "name": "meta.embedded.expression.spar",
+     "begin": "\\$\\{",
+     "beginCaptures": {
+      "0": {
+       "name": "punctuation.definition.template-expression.begin.spar"
+      }
+     },
+     "end": "\\}",
+     "endCaptures": {
+      "0": {
+       "name": "punctuation.definition.template-expression.end.spar"
+      }
+     },
+     "patterns": [
+      {
+       "include": "$self"
+      }
+     ]
+    },
+    {
+     "name": "constant.character.escape.spar",
+     "match": "\\\\."
+    }
+   ]
+  },
+  "boolean_constants": {
+   "name": "constant.language.boolean.spar",
+   "match": "\\b(true|false)\\b"
+  },
+  "package_metadata": {
+   "comment": "Reserved package manifest and generated lockfile vocabulary. The LSP supplies filename-aware validation and completion; these scopes provide immediate fallback highlighting.",
+   "patterns": [
+    {
+     "match": "\\b(struct)\\s+(Package|Dependencies|Overrides|Lock)\\b",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.struct.spar"
+      },
+      "2": {
+       "name": "entity.name.namespace.package-metadata.spar"
+      }
+     }
+    },
+    {
+     "name": "entity.name.namespace.package-metadata.spar",
+     "match": "(?<=\\[)(Package|Dependencies|Overrides|Lock)(?=\\])"
+    },
+    {
+     "name": "support.type.package-metadata.spar",
+     "match": "\\b(SparPackage|SparPackageLock|SparLockedPackage|SparLockedDependency)\\b"
+    },
+    {
+     "name": "support.type.property-name.package-metadata.spar",
+     "match": "\\b(name|version|kind|entry|formatVersion|root|packages|id|sourceKind|sourceLocation|revision|integrity|dependencies|alias|packageId)(?=\\s*=(?!=))"
+    },
+    {
+     "name": "string.quoted.double.dependency.spar",
+     "begin": "\"(?=(?:github|path):)",
+     "beginCaptures": {
+      "0": {
+       "name": "punctuation.definition.string.begin.spar"
+      }
+     },
+     "end": "\"",
+     "endCaptures": {
+      "0": {
+       "name": "punctuation.definition.string.end.spar"
+      }
+     },
+     "patterns": [
+      {
+       "name": "storage.modifier.package-source.spar",
+       "match": "\\b(github|path)(?=:)"
+      },
+      {
+       "name": "punctuation.separator.package-source.spar",
+       "match": ":|[@#]"
+      },
+      {
+       "include": "#strings"
+      }
+     ]
+    }
+   ]
+  },
+  "variable_declarations": {
+   "patterns": [
+    {
+     "match": "\\b(var)\\s+(mut)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.variable.spar"
+      },
+      "2": {
+       "name": "storage.modifier.mutable.spar"
+      },
+      "3": {
+       "name": "variable.other.declaration.spar"
+      }
+     }
+    },
+    {
+     "match": "\\b(var)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.variable.spar"
+      },
+      "2": {
+       "name": "variable.other.declaration.spar"
+      }
+     }
+    }
+   ]
+  },
+  "iteration_bindings": {
+   "patterns": [
+    {
+     "match": "\\b(for)\\s*(\\()\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(,)\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\))\\s*(in)\\b",
+     "captures": {
+      "1": {
+       "name": "keyword.control.loop.spar"
+      },
+      "2": {
+       "name": "punctuation.definition.parameters.begin.spar"
+      },
+      "3": {
+       "name": "variable.other.loop.spar"
+      },
+      "4": {
+       "name": "punctuation.separator.parameters.spar"
+      },
+      "5": {
+       "name": "variable.other.loop.spar"
+      },
+      "6": {
+       "name": "punctuation.definition.parameters.end.spar"
+      },
+      "7": {
+       "name": "keyword.control.loop.spar"
+      }
+     }
+    },
+    {
+     "match": "\\b(for)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s+(in)\\b",
+     "captures": {
+      "1": {
+       "name": "keyword.control.loop.spar"
+      },
+      "2": {
+       "name": "variable.other.loop.spar"
+      },
+      "3": {
+       "name": "keyword.control.loop.spar"
+      }
+     }
+    }
+   ]
+  },
+  "catch_bindings": {
+   "match": "\\b(catch)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\{)",
+   "captures": {
+    "1": {
+     "name": "keyword.control.exception.catch.spar"
+    },
+    "2": {
+     "name": "variable.other.exception.spar"
+    }
+   }
+  },
+  "assignment_targets": {
+   "name": "variable.other.assignment.spar",
+   "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*=(?!=))"
+  },
+  "task_declarations": {
+   "comment": "Task declarations own their parameter and body regions so task-only fields do not leak into ordinary sections.",
+   "name": "meta.declaration.task.spar",
+   "begin": "\\b(task)\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\])",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.declaration.task.spar"
+    },
+    "2": {
+     "name": "punctuation.definition.task-name.begin.spar"
+    },
+    "3": {
+     "name": "entity.name.namespace.task.spar"
+    },
+    "4": {
+     "name": "punctuation.definition.task-name.end.spar"
+    }
+   },
+   "end": "(?<=\\})",
+   "patterns": [
+    {
+     "include": "#task_parameters"
+    },
+    {
+     "include": "#task_body"
+    }
+   ]
+  },
+  "task_parameters": {
+   "name": "meta.parameters.task.spar",
+   "begin": "\\(",
+   "beginCaptures": {
+    "0": {
+     "name": "punctuation.definition.parameters.begin.spar"
+    }
+   },
+   "end": "\\)",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.definition.parameters.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "name": "keyword.operator.variadic.spar",
+     "match": "\\*(?=\\s*[a-zA-Z_][a-zA-Z0-9_]*\\s*:)"
+    },
+    {
+     "name": "variable.parameter.spar",
+     "match": "[a-zA-Z_][a-zA-Z0-9_]*(?=\\s*:)"
+    },
+    {
+     "name": "punctuation.separator.type-annotation.spar",
+     "match": ":"
+    },
+    {
+     "include": "#balanced_parentheses"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "task_body": {
+   "name": "meta.block.task.spar",
+   "begin": "\\{",
+   "beginCaptures": {
+    "0": {
+     "name": "punctuation.section.block.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.block.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#task_run_block"
+    },
+    {
+     "include": "#task_metadata_fields"
+    },
+    {
+     "include": "#balanced_braces"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "task_metadata_fields": {
+   "name": "support.type.property-name.task.spar",
+   "match": "\\b(description|default|quiet|private|group|confirm|dependsOn|cwd|shell|env)(?=\\s*:)"
+  },
+  "task_run_block": {
+   "comment": "Raw shell recipe with Spar ${...} expression islands; the recursive brace rule mirrors the lexer's literal shell-brace depth.",
+   "name": "meta.embedded.block.shell.spar",
+   "contentName": "source.shell",
+   "begin": "\\b(run)\\b\\s*([a-zA-Z_][a-zA-Z0-9_]*)?\\s*(\\{)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.run.spar"
+    },
+    "2": {
+     "name": "constant.language.os.spar"
+    },
+    "3": {
+     "name": "punctuation.section.embedded.begin.spar"
+    }
+   },
+   "end": "\\}(?=\\s*;)",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.embedded.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#run_hash_escape"
+    },
+    {
+     "include": "#run_interpolation"
+    },
+    {
+     "include": "#run_shell_braces"
+    },
+    {
+     "include": "source.shell"
+    }
+   ]
+  },
+  "run_hash_escape": {
+   "comment": "Spar's #{...} escape (lexer.rs lex_run_body) \u2014 kept verbatim by the lexer and lowered to a literal shell ${...} by task_lowering, so a developer can write a real shell parameter expansion without triggering Spar's own ${...} interpolation. Must be matched before source.shell, whose bash grammar would otherwise read the leading # as a comment. Own punctuation scope (escape-expression, not template-expression) so it doesn't share delimiter coloring with #run_interpolation \u2014 the two mean opposite things (bash resolves this one, Spar resolves that one) and should never look the same.",
+   "name": "keyword.other.escape.spar",
+   "begin": "#\\{",
+   "beginCaptures": {
+    "0": {
+     "name": "punctuation.definition.escape-expression.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.definition.escape-expression.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#balanced_braces"
+    }
+   ]
+  },
+  "run_interpolation": {
+   "name": "meta.embedded.expression.spar",
+   "begin": "(?<!\\$)\\$\\{",
+   "beginCaptures": {
+    "0": {
+     "name": "punctuation.definition.template-expression.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.definition.template-expression.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#balanced_braces"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "run_shell_braces": {
+   "contentName": "source.shell",
+   "begin": "\\{",
+   "end": "\\}",
+   "patterns": [
+    {
+     "include": "#run_hash_escape"
+    },
+    {
+     "include": "#run_interpolation"
+    },
+    {
+     "include": "#run_shell_braces"
+    },
+    {
+     "include": "source.shell"
+    }
+   ]
+  },
+  "balanced_braces": {
+   "begin": "\\{",
+   "end": "\\}",
+   "patterns": [
+    {
+     "include": "#balanced_braces"
+    },
+    {
+     "include": "#balanced_parentheses"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "balanced_parentheses": {
+   "begin": "\\(",
+   "end": "\\)",
+   "patterns": [
+    {
+     "include": "#balanced_parentheses"
+    },
+    {
+     "include": "#balanced_braces"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "enum_declarations": {
+   "name": "meta.declaration.enum.spar",
+   "begin": "\\b(enum)\\s+([a-zA-Z_][a-zA-Z0-9_]*)\\s*(\\{)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.declaration.enum.spar"
+    },
+    "2": {
+     "name": "entity.name.type.enum.spar"
+    },
+    "3": {
+     "name": "punctuation.section.enum.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.enum.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "name": "constant.other.enum.spar",
+     "match": "[a-zA-Z_][a-zA-Z0-9_]*"
+    },
+    {
+     "name": "punctuation.separator.enum.spar",
+     "match": ","
+    },
+    {
+     "include": "#comments"
+    }
+   ]
+  },
+  "function_group_declarations": {
+   "match": "\\b(functionGroup)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\{)",
+   "captures": {
+    "1": {
+     "name": "keyword.declaration.function-group.spar"
+    },
+    "2": {
+     "name": "entity.name.namespace.function-group.spar"
+    }
+   }
+  },
+  "function_declarations": {
+   "comment": "Match 'function name(' \u2014 gives function name entity.name.function color",
+   "match": "\\b(function)\\s+([a-zA-Z_][a-zA-Z0-9_]*)",
+   "captures": {
+    "1": {
+     "name": "keyword.declaration.function.spar"
+    },
+    "2": {
+     "name": "entity.name.function.spar"
+    }
+   }
+  },
+  "function_calls": {
+   "comment": "Match 'name(' \u2014 gives called name entity.name.function color",
+   "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*\\()",
+   "captures": {
+    "1": {
+     "name": "entity.name.function.spar"
+    }
+   }
+  },
+  "struct_declarations": {
+   "name": "meta.declaration.struct.spar",
+   "begin": "\\b(struct)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s*(:)\\s*([a-zA-Z_][a-zA-Z0-9_]*))?",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.declaration.struct.spar"
+    },
+    "2": {
+     "name": "entity.name.namespace.spar"
+    },
+    "3": {
+     "name": "punctuation.separator.type-annotation.spar"
+    },
+    "4": {
+     "name": "support.type.spar"
+    }
+   },
+   "end": "(?<=\\})",
+   "patterns": [
+    {
+     "include": "#comments"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "type_declarations": {
+   "comment": "Type and schema declaration names use the standard entity.name.type scope.",
+   "patterns": [
+    {
+     "match": "\\b(type)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?=\\s*(?:<|\\{))",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.type.spar"
+      },
+      "2": {
+       "name": "entity.name.type.spar"
+      }
+     }
+    },
+    {
+     "match": "\\b(type|Schema|SchemaFrom)\\??\\s*(\\[)\\s*([a-zA-Z_][a-zA-Z0-9_]*)",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.type.spar"
+      },
+      "2": {
+       "name": "punctuation.definition.type.begin.spar"
+      },
+      "3": {
+       "name": "entity.name.type.spar"
+      }
+     }
+    }
+   ]
+  },
+  "keywords": {
+   "name": "keyword.control.spar",
+   "match": "\\b(var|mut|export|import|dynamic|as|private|struct|if|else|for|in|break|continue|return|try|catch)\\b"
+  },
+  "contextual_keywords": {
+   "comment": "Spar's contextual keywords (type, Schema, SchemaFrom, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions \u2014 matched by what follows/precedes, same discipline the parser itself uses.",
+   "patterns": [
+    {
+     "comment": "Canonical 'type Name<T> {...}' and compatibility 'type [Name]{...}' declarations.",
+     "name": "keyword.declaration.type.spar",
+     "match": "\\btype\\b(?=\\s*(?:\\[|[a-zA-Z_][a-zA-Z0-9_]*\\s*(?:<|\\{)))"
+    },
+    {
+     "comment": "'Schema [Name]{...}' / 'Schema? [Name]{...}' declarations",
+     "name": "keyword.declaration.type.spar",
+     "match": "\\bSchema\\b(?=\\s*[\\[?])"
+    },
+    {
+     "comment": "'SchemaFrom [Name, Type];' / 'SchemaFrom? [Name, Type];'",
+     "name": "keyword.declaration.type.spar",
+     "match": "\\bSchemaFrom\\b(?=\\s*[\\[?])"
+    },
+    {
+     "comment": "'import asPartOf \"path\";'",
+     "match": "\\b(import)\\s+(asPartOf)\\b",
+     "captures": {
+      "1": {
+       "name": "keyword.control.spar"
+      },
+      "2": {
+       "name": "keyword.control.import.spar"
+      }
+     }
+    },
+    {
+     "comment": "'import type { A, B } from \"path\";' \u2014 the type-selective import form",
+     "match": "\\b(import)\\s+(type)\\b",
+     "captures": {
+      "1": {
+       "name": "keyword.control.spar"
+      },
+      "2": {
+       "name": "keyword.declaration.type.spar"
+      }
+     }
+    },
+    {
+     "comment": "'import { A, B } from \"path\";' / 'import type { A } from \"path\";'",
+     "name": "keyword.control.import.spar",
+     "match": "\\bfrom\\b(?=\\s*\")"
+    },
+    {
+     "comment": "'self::field' \u2014 self-reference inside a section's own field values",
+     "name": "variable.language.self.spar",
+     "match": "\\bself\\b(?=\\s*::)"
+    }
+   ]
+  },
+  "types": {
+   "name": "support.type.builtin.spar",
+   "match": "\\b(int|float|str|bool|List|error|section|void|shell)\\b"
+  },
+  "symbol_references": {
+   "patterns": [
+    {
+     "comment": "A bare qualifier is syntactically special even though TextMate cannot know whether it names an enum, function group, section, or import alias.",
+     "name": "entity.name.namespace.spar",
+     "match": "\\b[a-zA-Z_][a-zA-Z0-9_]*\\b(?=\\s*::)"
+    },
+    {
+     "comment": "PascalCase identifiers in explicit type annotations, including list element types. Excludes `dependsOn: [...]`, whose bracketed list holds bare task-name references, not a type \u2014 task names are conventionally PascalCase too and would otherwise false-match the first entry as if it were a type annotation.",
+     "match": "(?<!\\bdependsOn)(:)\\s*(?:\\[\\s*)?([A-Z][a-zA-Z0-9_]*)(?=\\s*(?:\\])?\\s*(?:[=;,)\\]]))",
+     "captures": {
+      "2": {
+       "name": "support.type.spar"
+      }
+     }
+    },
+    {
+     "comment": "Function return types and section type bindings are both unambiguous after an arrow.",
+     "match": "(->)\\s*([A-Z][a-zA-Z0-9_]*)",
+     "captures": {
+      "2": {
+       "name": "support.type.spar"
+      }
+     }
+    }
+   ]
+  },
+  "sections": {
+   "name": "entity.name.namespace.spar",
+   "match": "(?<=\\[)[a-zA-Z_][a-zA-Z0-9_.]*(?=\\])"
+  },
+  "numbers": {
+   "patterns": [
+    {
+     "name": "constant.numeric.float.spar",
+     "match": "\\b[0-9]+\\.[0-9]+\\b"
+    },
+    {
+     "name": "constant.numeric.integer.spar",
+     "match": "\\b[0-9]+\\b"
+    }
+   ]
+  },
+  "scope_operator": {
+   "name": "keyword.operator.scope.spar",
+   "match": "::"
+  },
+  "operators": {
+   "patterns": [
+    {
+     "name": "keyword.operator.arrow.spar",
+     "comment": "Function return types AND a section's '-> TypeName' binding",
+     "match": "->"
+    },
+    {
+     "name": "keyword.operator.null-coalesce.spar",
+     "match": "\\?\\?"
+    },
+    {
+     "name": "keyword.operator.optional.spar",
+     "match": "\\?"
+    },
+    {
+     "name": "keyword.operator.spread.spar",
+     "match": "\\.\\.\\."
+    },
+    {
+     "name": "keyword.operator.comparison.spar",
+     "match": "==|!=|<=|>=|<|>"
+    },
+    {
+     "name": "keyword.operator.logical.spar",
+     "match": "&&|\\|\\||!"
+    },
+    {
+     "name": "keyword.operator.assignment.spar",
+     "match": "(?<![=!<>])=(?!=)"
+    },
+    {
+     "name": "punctuation.separator.spar",
+     "match": "[;,]"
+    }
+   ]
+  },
+  "identifiers": {
+   "name": "variable.other.spar",
+   "match": "[a-zA-Z_][a-zA-Z0-9_]*"
+  },
+  "foreign_bash_shell_block": {
+   "name": "meta.embedded.block.shell.bash.spar",
+   "contentName": "source.shell",
+   "begin": "\\b(shell)\\s+(bash)\\s*(\\{)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.shell.spar"
+    },
+    "2": {
+     "name": "constant.language.shell-name.spar"
+    },
+    "3": {
+     "name": "punctuation.section.embedded.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.embedded.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_interpolation"
+    },
+    {
+     "include": "#foreign_bash_shell_braces"
+    },
+    {
+     "include": "source.shell"
+    }
+   ]
+  },
+  "foreign_bash_shell_braces": {
+   "contentName": "source.shell",
+   "begin": "\\{",
+   "end": "\\}",
+   "patterns": [
+    {
+     "include": "#native_shell_interpolation"
+    },
+    {
+     "include": "#foreign_bash_shell_braces"
+    },
+    {
+     "include": "source.shell"
+    }
+   ]
+  },
+  "native_shell_block": {
+   "name": "meta.embedded.block.shell.native.spar",
+   "begin": "\\b(shell)\\s*(\\{)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.shell.spar"
+    },
+    "2": {
+     "name": "punctuation.section.embedded.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.section.embedded.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_body"
+    }
+   ]
+  },
+  "native_shell_braces": {
+   "begin": "\\{",
+   "end": "\\}",
+   "patterns": [
+    {
+     "include": "#native_shell_body"
+    }
+   ]
+  },
+  "native_shell_interpolation": {
+   "name": "meta.embedded.expression.spar",
+   "begin": "(?<!\\$)\\$\\{",
+   "beginCaptures": {
+    "0": {
+     "name": "punctuation.definition.template-expression.begin.spar"
+    }
+   },
+   "end": "\\}",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.definition.template-expression.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#balanced_braces"
+    },
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "native_shell_comment": {
+   "name": "comment.line.double-slash.spar",
+   "match": "//.*$"
+  },
+  "native_shell_double_string": {
+   "name": "string.quoted.double.shell.spar",
+   "begin": "\"",
+   "end": "\"",
+   "patterns": [
+    {
+     "name": "constant.character.escape.shell.spar",
+     "match": "\\\\."
+    },
+    {
+     "include": "#native_shell_interpolation"
+    }
+   ]
+  },
+  "native_shell_single_string": {
+   "name": "string.quoted.single.shell.spar",
+   "begin": "'",
+   "end": "'"
+  },
+  "native_shell_redirect": {
+   "name": "keyword.operator.redirect.shell.spar",
+   "match": "\\d*>&\\d+|\\d*(?:>>?|<<?)|&>>?|<>"
+  },
+  "native_shell_operator": {
+   "name": "keyword.operator.shell.spar",
+   "match": "&&|\\|\\||\\||;"
+  },
+  "native_shell_flag": {
+   "match": "(?<![\\w])(--?[A-Za-z0-9][\\w:-]*)(=[^\\s;|&<>]*)?",
+   "captures": {
+    "1": {
+     "name": "constant.other.option.shell.spar"
+    },
+    "2": {
+     "name": "string.unquoted.argument.shell.spar"
+    }
+   }
+  },
+  "native_shell_argument": {
+   "name": "string.unquoted.argument.shell.spar",
+   "match": "[^\\s;|&<>()\\\"'${}]+"
+  },
+  "native_shell_body": {
+   "patterns": [
+    {
+     "include": "#native_shell_comment"
+    },
+    {
+     "include": "#block_comment"
+    },
+    {
+     "include": "#shell_spar_control"
+    },
+    {
+     "include": "#shell_spar_statement"
+    },
+    {
+     "include": "#native_shell_braces"
+    },
+    {
+     "include": "#native_shell_builtin_statement"
+    },
+    {
+     "include": "#native_shell_command_statement"
+    },
+    {
+     "include": "#native_shell_operator"
+    }
+   ]
+  },
+  "shell_spar_control": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*\\b(if|else\\s+if|else|for|try|catch)\\b",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.spar"
+    }
+   },
+   "end": "(?=\\{)|;",
+   "patterns": [
+    {
+     "include": "$self"
+    }
+   ]
+  },
+  "shell_spar_statement": {
+   "patterns": [
+    {
+     "begin": "(?:^|(?<=[;{}(]))\\s*\\b(var|mut)\\b",
+     "beginCaptures": {
+      "1": {
+       "name": "keyword.declaration.variable.spar"
+      }
+     },
+     "end": ";|(?=\\})",
+     "patterns": [
+      {
+       "include": "$self"
+      }
+     ]
+    },
+    {
+     "begin": "(?:^|(?<=[;{}(]))\\s*\\b(return|break|continue)\\b",
+     "beginCaptures": {
+      "1": {
+       "name": "keyword.control.spar"
+      }
+     },
+     "end": ";|(?=\\})",
+     "patterns": [
+      {
+       "include": "$self"
+      }
+     ]
+    },
+    {
+     "begin": "(?:^|(?<=[;{}(]))\\s*(?=[A-Za-z_]\\w*\\s*\\(|[A-Za-z_]\\w*(?:::\\w+)*\\s+(?:=|\\+=|-=)\\s)",
+     "end": ";|(?=\\})",
+     "patterns": [
+      {
+       "include": "$self"
+      }
+     ]
+    }
+   ]
+  },
+  "native_shell_builtin_statement": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)\\b(cd|pwd|dirs|pushd|popd|alias|unalias|export|unset|source|reload|exit|logout|exec|history|jobs|fg|bg|wait|disown|kill|which|type|command|builtin|hash|echo|printf|read|umask|ulimit|help|deactivate|path)\\b",
+   "beginCaptures": {
+    "1": {
+     "patterns": [
+      {
+       "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+       "captures": {
+        "1": {
+         "name": "variable.other.environment.shell.spar"
+        },
+        "2": {
+         "name": "keyword.operator.assignment.shell.spar"
+        },
+        "3": {
+         "name": "string.unquoted.argument.shell.spar"
+        }
+       }
+      }
+     ]
+    },
+    "2": {
+     "name": "support.function.builtin.shell.spar"
+    }
+   },
+   "end": ";|(?<!\\\\)(?=\\n)|(?=\\}|\\))",
+   "endCaptures": {
+    "0": {
+     "name": "keyword.operator.shell.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_statement_body"
+    }
+   ]
+  },
+  "native_shell_command_statement": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)(?!(?:var|mut|return|break|continue|if|else|for|try|catch)\\b)([A-Za-z_./~][\\w./~:+-]*)",
+   "beginCaptures": {
+    "1": {
+     "patterns": [
+      {
+       "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+       "captures": {
+        "1": {
+         "name": "variable.other.environment.shell.spar"
+        },
+        "2": {
+         "name": "keyword.operator.assignment.shell.spar"
+        },
+        "3": {
+         "name": "string.unquoted.argument.shell.spar"
+        }
+       }
+      }
+     ]
+    },
+    "2": {
+     "name": "entity.name.function.command.shell.spar"
+    }
+   },
+   "end": ";|(?<!\\\\)(?=\\n)|(?=\\}|\\))",
+   "endCaptures": {
+    "0": {
+     "name": "keyword.operator.shell.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_statement_body"
+    }
+   ]
+  },
+  "native_shell_statement_body": {
+   "patterns": [
+    {
+     "include": "#native_shell_interpolation"
+    },
+    {
+     "include": "#command_substitution"
+    },
+    {
+     "include": "#native_shell_double_string"
+    },
+    {
+     "include": "#native_shell_single_string"
+    },
+    {
+     "include": "#native_shell_comment"
+    },
+    {
+     "include": "#native_shell_redirect"
+    },
+    {
+     "match": "(\\|\\||&&|\\||&(?!>))\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)(?:\\b(cd|pwd|dirs|pushd|popd|alias|unalias|export|unset|source|reload|exit|logout|exec|history|jobs|fg|bg|wait|disown|kill|which|type|command|builtin|hash|echo|printf|read|umask|ulimit|help|deactivate|path)\\b|(?!(?:var|mut|return|break|continue)\\b)([A-Za-z_./~][\\w./~:+-]*))?",
+     "captures": {
+      "1": {
+       "name": "keyword.operator.shell.spar"
+      },
+      "2": {
+       "patterns": [
+        {
+         "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+         "captures": {
+          "1": {
+           "name": "variable.other.environment.shell.spar"
+          },
+          "2": {
+           "name": "keyword.operator.assignment.shell.spar"
+          },
+          "3": {
+           "name": "string.unquoted.argument.shell.spar"
+          }
+         }
+        }
+       ]
+      },
+      "3": {
+       "name": "support.function.builtin.shell.spar"
+      },
+      "4": {
+       "name": "entity.name.function.command.shell.spar"
+      }
+     }
+    },
+    {
+     "include": "#native_shell_flag"
+    },
+    {
+     "include": "#native_shell_argument"
+    }
+   ]
+  },
+  "command_substitution": {
+   "name": "meta.embedded.command-substitution.spar",
+   "begin": "\\$\\(",
+   "beginCaptures": {
+    "0": {
+     "name": "punctuation.definition.template-expression.begin.spar"
+    }
+   },
+   "end": "\\)",
+   "endCaptures": {
+    "0": {
+     "name": "punctuation.definition.template-expression.end.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_builtin_statement"
+    },
+    {
+     "include": "#native_shell_command_statement"
+    }
+   ]
+  },
+  "type_expression": {
+   "patterns": [
+    {
+     "name": "support.type.builtin.spar",
+     "match": "\\b(?:int|float|str|bool|void|shell|error|section|List|Map|Promise|Bytes)\\b(?!\\s*<)"
+    },
+    {
+     "begin": "\\b([A-Za-z_]\\w*)\\s*(<)",
+     "beginCaptures": {
+      "1": {
+       "patterns": [
+        {
+         "name": "support.type.builtin.spar",
+         "match": "\\b(?:List|Map|Promise)\\b"
+        },
+        {
+         "name": "entity.name.type.spar",
+         "match": "\\w+"
+        }
+       ]
+      },
+      "2": {
+       "name": "punctuation.definition.typeparameters.begin.spar"
+      }
+     },
+     "end": ">",
+     "endCaptures": {
+      "0": {
+       "name": "punctuation.definition.typeparameters.end.spar"
+      }
+     },
+     "patterns": [
+      {
+       "include": "#type_expression"
+      },
+      {
+       "name": "punctuation.separator.spar",
+       "match": ","
+      }
+     ]
+    },
+    {
+     "name": "entity.name.type.spar",
+     "match": "\\b[A-Z]\\w*\\b(?!\\s*::)"
+    },
+    {
+     "name": "punctuation.definition.list.spar",
+     "match": "[\\[\\]]"
+    },
+    {
+     "name": "keyword.operator.optional.spar",
+     "match": "\\?"
+    }
+   ]
+  },
+  "type_annotation": {
+   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|float|str|bool|void|shell|error|section|List|Map|Promise|Bytes)\\b|[A-Z]\\w*\\b(?!\\s*::)))",
+   "beginCaptures": {
+    "1": {
+     "name": "punctuation.separator.type-annotation.spar"
+    }
+   },
+   "end": "(?=[=;,){}\\]]|$)",
+   "patterns": [
+    {
+     "include": "#type_expression"
+    }
+   ]
+  },
+  "builtin_function_calls": {
+   "match": "\\b(int|float|str|bool|len|env|print|println|assert)(?=\\s*\\()",
+   "captures": {
+    "1": {
+     "name": "support.function.builtin.spar"
+    }
+   }
+  },
+  "generic_parameter_lists": {
+   "patterns": [
+    {
+     "match": "\\b(function)\\s+([A-Za-z_]\\w*)\\s*(<)([^>]*)(>)",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.function.spar"
+      },
+      "2": {
+       "name": "entity.name.function.spar"
+      },
+      "3": {
+       "name": "punctuation.definition.typeparameters.begin.spar"
+      },
+      "4": {
+       "patterns": [
+        {
+         "name": "entity.name.type.parameter.spar",
+         "match": "[A-Za-z_]\\w*"
+        },
+        {
+         "name": "punctuation.separator.spar",
+         "match": ","
+        }
+       ]
+      },
+      "5": {
+       "name": "punctuation.definition.typeparameters.end.spar"
+      }
+     }
+    },
+    {
+     "match": "\\b(type)\\s+([A-Za-z_]\\w*)\\s*(<)([^>]*)(>)",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.type.spar"
+      },
+      "2": {
+       "name": "entity.name.type.spar"
+      },
+      "3": {
+       "name": "punctuation.definition.typeparameters.begin.spar"
+      },
+      "4": {
+       "patterns": [
+        {
+         "name": "entity.name.type.parameter.spar",
+         "match": "[A-Za-z_]\\w*"
+        },
+        {
+         "name": "punctuation.separator.spar",
+         "match": ","
+        }
+       ]
+      },
+      "5": {
+       "name": "punctuation.definition.typeparameters.end.spar"
+      }
+     }
+    },
+    {
+     "match": "\\b(struct)\\s+([A-Za-z_]\\w*)\\s*(<)([^>]*)(>)",
+     "captures": {
+      "1": {
+       "name": "keyword.declaration.struct.spar"
+      },
+      "2": {
+       "name": "entity.name.namespace.spar"
+      },
+      "3": {
+       "name": "punctuation.definition.typeparameters.begin.spar"
+      },
+      "4": {
+       "patterns": [
+        {
+         "name": "entity.name.type.parameter.spar",
+         "match": "[A-Za-z_]\\w*"
+        },
+        {
+         "name": "punctuation.separator.spar",
+         "match": ","
+        }
+       ]
+      },
+      "5": {
+       "name": "punctuation.definition.typeparameters.end.spar"
+      }
+     }
+    }
+   ]
+  },
+  "declaration_keywords": {
+   "name": "keyword.declaration.spar",
+   "match": "\\b(export|import|dynamic|as|private|struct|async|mut)\\b"
+  }
+ }
 }
