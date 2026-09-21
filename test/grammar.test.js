@@ -162,3 +162,9 @@ test('the removed shell task field is no longer scoped as task metadata', async 
   assert.equal(scopeOf(lines, 1, 'description'), 'support.type.property-name.task.spar');
   assert.notEqual(scopeOf(lines, 2, 'shell'), 'support.type.property-name.task.spar');
 });
+
+test('attributes and schema declarations are highlighted', async () => {
+  const lines = await tokenize('#[emit]\nstruct Server { port: int = 1; };\nschema Server {\n    port: int;\n};');
+  assert.equal(scopeOf(lines, 0, 'emit'), 'entity.other.attribute-name.spar');
+  assert.equal(scopeOf(lines, 2, 'schema'), 'keyword.declaration.type.spar');
+});
