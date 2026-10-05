@@ -42,16 +42,17 @@ test('extension exposes execution command and both binary settings', () => {
   assert.ok(commands.includes('spar.execFile'));
   assert.ok(manifest.contributes.configuration.properties['spar.binaryPath']);
   assert.ok(manifest.contributes.configuration.properties['spar.serverPath']);
-  assert.equal(manifest.version, '0.6.1');
+  assert.equal(manifest.version, '0.6.5');
 });
 
-test('canonical struct, generic type, list, and error syntax is highlighted', () => {
+test('canonical struct, generics, list, and error syntax is highlighted', () => {
   const structDeclaration = grammar.repository.struct_declarations;
   assert.ok(structDeclaration, 'missing canonical struct declaration grammar');
-  assert.match('struct Example: Pair<str, int> {', new RegExp(structDeclaration.begin));
+  assert.match('struct Pair<T, V> {', new RegExp(structDeclaration.begin));
 
-  const typeDeclaration = grammar.repository.type_declarations.patterns[0];
-  assert.match('type Pair<T, V> {', new RegExp(typeDeclaration.match));
+  const generic = grammar.repository.generic_parameter_lists.patterns.find(rule => rule.match.includes('(struct)'));
+  assert.match('struct Pair<T, V> {', new RegExp(generic.match));
+  assert.equal(grammar.repository.type_declarations.name, 'invalid.deprecated.spar');
 
   const keywords = new RegExp(grammar.repository.keywords.match);
   for (const word of ['struct', 'try', 'catch']) {
@@ -78,9 +79,9 @@ test('extension contributes canonical Spar snippets', () => {
   const contribution = manifest.contributes.snippets?.find((item) => item.language === 'spar');
   assert.ok(contribution, 'missing Spar snippets contribution');
   const snippets = JSON.parse(fs.readFileSync(path.join(root, contribution.path), 'utf8'));
-  assert.equal(snippets['Typed struct'].prefix, 'struct-typed');
-  assert.match(snippets['Typed struct'].body.join('\n'), /struct \$\{1:Name\}: \$\{2:Type\}/);
-  assert.equal(snippets['Generic type'].prefix, 'type-generic');
+  assert.equal(snippets['Struct value'].prefix, 'struct-value');
+  assert.match(snippets['Struct value'].body.join('\n'), /var \$\{1:value\}: \$\{2:Name\} =/);
+  assert.equal(snippets['Generic struct'].prefix, 'struct-generic');
   assert.equal(snippets['Try catch'].prefix, 'try-catch');
 });
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.5
+
+- Highlight `const`, `await`, `impl`, package imports and `%` using the current Spar syntax.
+- Add snippets for constants, enums, tuple bindings, async functions and named imports.
+- Update the theme palette and language server compatibility check for Spar 0.6.4.
+
 ## 0.6.1
 
 - Task syntax: `task Name` without brackets, and `run [spar|bash] [linux|macos|windows] { }` headers. The shell and OS words are scoped, `run bash` bodies are embedded bash, and bare or `run spar` bodies use the native Spar shell highlighting. The old `shell:` task field is no longer highlighted.

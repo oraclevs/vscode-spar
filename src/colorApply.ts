@@ -32,7 +32,9 @@ export async function applySparColors(context: vscode.ExtensionContext, force = 
         return;
     }
     const kind = paletteKindFor(vscode.window.activeColorTheme.kind);
-    if (!force && context.globalState.get<string>(APPLIED_KIND_KEY) === kind) {
+    // Include palette contents: an extension upgrade must refresh unchanged themes.
+    const appliedPalette = `${kind}:${JSON.stringify(palettes[kind])}`;
+    if (!force && context.globalState.get<string>(APPLIED_KIND_KEY) === appliedPalette) {
         return;
     }
     const { editor, existing } = existingSettings();
@@ -40,7 +42,7 @@ export async function applySparColors(context: vscode.ExtensionContext, force = 
     await editor.update('semanticTokenColorCustomizations', plan.semantic, vscode.ConfigurationTarget.Global);
     await editor.update('tokenColorCustomizations', plan.textMate, vscode.ConfigurationTarget.Global);
     await context.globalState.update(WRITTEN_KEY, plan.written);
-    await context.globalState.update(APPLIED_KIND_KEY, kind);
+    await context.globalState.update(APPLIED_KIND_KEY, appliedPalette);
 }
 
 export async function resetSparColors(context: vscode.ExtensionContext): Promise<void> {

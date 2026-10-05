@@ -13,19 +13,19 @@
   "semanticHighlighting": true,
   "semanticTokenColors": {
     "declarationKeyword:spar": "#D0ADF7",
-    "keyword:spar": "#F7A2C6",
-    "type.defaultLibrary:spar": "#1BD2BA",
-    "type:spar": "#F9AD28",
-    "enum:spar": "#F9AD28",
+    "keyword:spar": "#D3BCE5",
+    "type.defaultLibrary:spar": "#B4CBBF",
+    "type:spar": "#E2C49B",
+    "enum:spar": "#E2C49B",
     "typeParameter:spar": {
       "foreground": "#F9A97B",
       "fontStyle": "italic"
     },
     "enumMember:spar": "#F9A88F",
-    "function.defaultLibrary:spar": "#AEB8F6",
-    "function:spar": "#80C2F8",
-    "parameter:spar": "#F5AA8A",
-    "property:spar": "#9FBEE2",
+    "function.defaultLibrary:spar": "#B8C7E3",
+    "function:spar": "#AACCEE",
+    "parameter:spar": "#D6C4B6",
+    "property:spar": "#B9C5D1",
     "shellCommand:spar": "#20D75D",
     "shellCommand.unresolved:spar": {
       "foreground": "#F8A79D",
@@ -48,7 +48,8 @@
     "section:spar": "#59CCD8",
     "functionGroup:spar": "#59CCD8",
     "task:spar": "#E0B716",
-    "taskField:spar": "#D1B0E2"
+    "taskField:spar": "#D1B0E2",
+    "variable:spar": "#D0D7DE"
   },
   "tokenColors": [
     {
@@ -65,7 +66,7 @@
         "source.spar keyword.control"
       ],
       "settings": {
-        "foreground": "#F7A2C6"
+        "foreground": "#D3BCE5"
       }
     },
     {
@@ -73,7 +74,7 @@
         "source.spar support.type.builtin"
       ],
       "settings": {
-        "foreground": "#1BD2BA"
+        "foreground": "#B4CBBF"
       }
     },
     {
@@ -81,7 +82,7 @@
         "source.spar entity.name.type"
       ],
       "settings": {
-        "foreground": "#F9AD28"
+        "foreground": "#E2C49B"
       }
     },
     {
@@ -98,7 +99,7 @@
         "source.spar support.function.builtin.spar"
       ],
       "settings": {
-        "foreground": "#AEB8F6"
+        "foreground": "#B8C7E3"
       }
     },
     {
@@ -106,7 +107,15 @@
         "source.spar entity.name.function.spar"
       ],
       "settings": {
-        "foreground": "#80C2F8"
+        "foreground": "#AACCEE"
+      }
+    },
+    {
+      "scope": [
+        "source.spar variable.other.property"
+      ],
+      "settings": {
+        "foreground": "#B9C5D1"
       }
     },
     {
@@ -180,7 +189,7 @@
         "source.spar string.quoted"
       ],
       "settings": {
-        "foreground": "#88CD59"
+        "foreground": "#B9CCA1"
       }
     },
     {
@@ -206,6 +215,15 @@
       ],
       "settings": {
         "foreground": "#59CCD8"
+      }
+    },
+    {
+      "scope": [
+        "source.spar variable.other",
+        "source.spar variable.other.declaration"
+      ],
+      "settings": {
+        "foreground": "#D0D7DE"
       }
     }
   ]

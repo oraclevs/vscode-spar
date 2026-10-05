@@ -48,7 +48,8 @@
     "section:spar": "#194F56",
     "functionGroup:spar": "#194F56",
     "task:spar": "#56470C",
-    "taskField:spar": "#62347A"
+    "taskField:spar": "#62347A",
+    "variable:spar": "#343D49"
   },
   "tokenColors": [
     {
@@ -107,6 +108,14 @@
       ],
       "settings": {
         "foreground": "#0C4A7E"
+      }
+    },
+    {
+      "scope": [
+        "source.spar variable.other.property"
+      ],
+      "settings": {
+        "foreground": "#284970"
       }
     },
     {
@@ -206,6 +215,15 @@
       ],
       "settings": {
         "foreground": "#194F56"
+      }
+    },
+    {
+      "scope": [
+        "source.spar variable.other",
+        "source.spar variable.other.declaration"
+      ],
+      "settings": {
+        "foreground": "#343D49"
       }
     }
   ]

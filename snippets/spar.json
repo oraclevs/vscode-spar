@@ -1,28 +1,10 @@
 {
   "Struct": {
     "prefix": "struct",
-    "description": "Declare a concrete Spar struct value",
+    "description": "Declare a struct with explicitly typed fields",
     "body": [
       "struct ${1:Name} {",
-      "    ${2:field}: ${3:str} = ${4:\"value\"};",
-      "};"
-    ]
-  },
-  "Typed struct": {
-    "prefix": "struct-typed",
-    "description": "Declare a struct conforming to a reusable type",
-    "body": [
-      "struct ${1:Name}: ${2:Type} {",
-      "    ${3:field} = ${4:value};",
-      "};"
-    ]
-  },
-  "Generic type": {
-    "prefix": "type-generic",
-    "description": "Declare a reusable generic structural type",
-    "body": [
-      "type ${1:Name}<${2:T}> {",
-      "    ${3:field}: ${2:T};",
+      "    ${2:field}: ${3:str};",
       "};"
     ]
   },
@@ -33,6 +15,24 @@
       "var ${1:values}: List<${2:str}> = [${3}];"
     ]
   },
+  "While loop": {
+    "prefix": "while",
+    "description": "Repeat while a condition holds",
+    "body": [
+      "while ${1:condition} {",
+      "    ${2}",
+      "}"
+    ]
+  },
+  "Infinite loop": {
+    "prefix": "loop",
+    "description": "Repeat until break or return",
+    "body": [
+      "loop {",
+      "    ${1}",
+      "}"
+    ]
+  },
   "Try catch": {
     "prefix": "try-catch",
     "description": "Catch and inspect a Spar error value",
@@ -40,7 +40,7 @@
       "try {",
       "    ${1}",
       "} catch ${2:err} {",
-      "    ${3:println(${2:err}.message);}",
+      "    ${3:println(value: ${2:err}.message);}",
       "}"
     ]
   },
@@ -59,7 +59,7 @@
     "prefix": "fn",
     "description": "Declare a typed Spar function",
     "body": [
-      "function ${1:name}(${2}) -> ${3:void} {",
+      "fn ${1:name}(${2}) -> ${3:void} {",
       "    ${4}",
       "};"
     ]
@@ -68,7 +68,7 @@
     "prefix": "fn-shell",
     "description": "Declare a function that returns a native shell plan",
     "body": [
-      "function ${1:name}(${2}) -> shell {",
+      "fn ${1:name}(${2}) -> shell {",
       "    return shell {",
       "        ${3:command};",
       "    };",
@@ -79,7 +79,7 @@
     "prefix": "startup",
     "description": "Declare the canonical Sparsh startup hook",
     "body": [
-      "function startup() -> shell {",
+      "fn startup() -> shell {",
       "    return shell {",
       "        ${1:nitch};",
       "    };",
@@ -91,13 +91,6 @@
     "description": "Import selected exports from a Spar module",
     "body": [
       "import { ${1:symbol} } from \"${2:./module.spar}\";"
-    ]
-  },
-  "Type import": {
-    "prefix": "import-type",
-    "description": "Import selected type exports from a Spar module",
-    "body": [
-      "import type { ${1:Type} } from \"${2:./types.spar}\";"
     ]
   },
   "Package import": {
@@ -151,6 +144,80 @@
       "run bash {",
       "    ${1:command}",
       "};"
+    ]
+  },
+  "Generic struct": {
+    "prefix": "struct-generic",
+    "description": "Declare a generic struct",
+    "body": [
+      "struct ${1:Name}<${2:T}> {",
+      "    ${3:field}: ${2:T};",
+      "};"
+    ]
+  },
+  "Struct value": {
+    "prefix": "struct-value",
+    "description": "Construct a typed value with named arguments",
+    "body": [
+      "var ${1:value}: ${2:Name} = ${2:Name}(${3:field}: ${4:value});"
+    ]
+  },
+  "Optional field": {
+    "prefix": "field-option",
+    "description": "Declare an Option field with an explicit absent default",
+    "body": [
+      "${1:field}: Option<${2:str}> = none();"
+    ]
+  },
+  "Compile-time constant": {
+    "prefix": "const",
+    "description": "Declare a compile-time Spar constant",
+    "body": [
+      "const ${1:LIMIT}: ${2:int} = ${3:10};"
+    ]
+  },
+  "Enum": {
+    "prefix": "enum",
+    "description": "Declare an enum with named variants",
+    "body": [
+      "enum ${1:State} { ${2:Open}, ${3:Closed} };"
+    ]
+  },
+  "Tuple binding": {
+    "prefix": "tuple-var",
+    "description": "Destructure a tuple",
+    "body": [
+      "var (${1:first}, ${2:second}) = ${3:pair};"
+    ]
+  },
+  "Async function": {
+    "prefix": "async-fn",
+    "description": "Declare an async function",
+    "body": [
+      "async fn ${1:fetch}() -> ${2:void} {",
+      "    ${3}",
+      "};"
+    ]
+  },
+  "Named package import": {
+    "prefix": "import-pkg-name",
+    "description": "Import a package namespace",
+    "body": [
+      "import pkg ${1:http};"
+    ]
+  },
+  "Named native import": {
+    "prefix": "import-native",
+    "description": "Import a registered native module",
+    "body": [
+      "import ${1:nativeTcp};"
+    ]
+  },
+  "Type import": {
+    "prefix": "import-type",
+    "description": "Import selected type exports from a Spar module",
+    "body": [
+      "import type { ${1:Type} } from \"${2:./types.spar}\";"
     ]
   }
 }

@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Scripting Language",
   "description": "Language support for Spar scripting, configuration, tasks, and packages",
-  "version": "0.6.1",
+  "version": "0.6.5",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
@@ -360,7 +360,8 @@
           "section:spar": "#2F848D",
           "functionGroup:spar": "#2F848D",
           "task:spar": "#8E7619",
-          "taskField:spar": "#9963B4"
+          "taskField:spar": "#9963B4",
+          "variable:spar": "#7A7A7A"
         }
       },
       "editor.tokenColorCustomizations": {
@@ -428,6 +429,15 @@
             ],
             "settings": {
               "foreground": "#197CCD"
+            }
+          },
+          {
+            "name": "property",
+            "scope": [
+              "source.spar variable.other.property"
+            ],
+            "settings": {
+              "foreground": "#4A7CB4"
             }
           },
           {
@@ -539,6 +549,16 @@
             ],
             "settings": {
               "foreground": "#2F848D"
+            }
+          },
+          {
+            "name": "variable",
+            "scope": [
+              "source.spar variable.other",
+              "source.spar variable.other.declaration"
+            ],
+            "settings": {
+              "foreground": "#7A7A7A"
             }
           }
         ]

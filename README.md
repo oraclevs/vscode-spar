@@ -4,18 +4,18 @@ First-party editing support for **Spar**, the typed scripting and configuration 
 
 ## Highlights
 
-- **A color system with meaning.** Hue says what a token is, and the built-in modifier says where it comes from: declaring words (`var`, `function`, `export`) and control flow (`if`, `for`, `return`) differ; built-in types and functions (`int`, `str`, `List`, `int()`) differ from your own; type parameters and enum members have their own colors.
+- **A color system with meaning.** Hue says what a token is, and the built-in modifier says where it comes from: declaring words (`var`, `const`, `fn`, `export`) and control flow (`if`, `for`, `return`) differ; built-in types and functions (`int`, `str`, `List`, `int()`) differ from your own; type parameters and enum members have their own colors.
 - **Native `shell { ... }` highlighting.** Commands (resolved ones green, unresolved ones red), builtins, flags, arguments, operators, redirects, environment assignments, `${...}` interpolation and `$(...)` substitution. Ordinary Spar statements inside a shell block (`var`, `if`, `for`, calls) stay Spar.
 - **Embedded Bash** inside `shell bash { ... }` blocks.
 - **Readable on any theme.** Spar colors are scoped to Spar files and keep their meaning when you change theme. The extension picks a bright palette (7:1 contrast or better) for dark themes and a deep one for light themes, and switches automatically when you change theme. `Spar Dark` and `Spar Light` are also included. Set `spar.colors.mode` to `off` to stop the extension from writing colors, or run **Spar: Reset Colors**.
 - **`spar-ls` integration:** diagnostics, formatting (on save by default), hover, go-to-definition, references, workspace symbols, rename, signature help, and completion for locals, parameters, named arguments and their values, and imports.
 - **Import discovery.** Type `import pkg { ` and press Ctrl+Space to see everything the bundled `std` modules export; accepting one adds the `from "std/..."` clause for you.
-- Snippets for functions, shell-returning functions, tasks and import forms.
+- Snippets for functions, constants, enums, tuple bindings, async functions, tasks and import forms.
 - A Run button for `.spar` files, plus commands to check, emit JSON, restart the language server, show its version and open its logs.
 
 ## Requirements
 
-Install `spar` (0.5.0 or newer) and `spar-ls` (0.5.1 or newer) and make them available on `PATH`. Cargo installs under `~/.cargo/bin` are discovered automatically when VS Code is launched without your interactive shell environment. The extension warns when the language server is too old.
+Install `spar` (0.6.4 or newer) and `spar-ls` (0.6.4 or newer) and make them available on `PATH`. Cargo installs under `~/.cargo/bin` are discovered automatically when VS Code is launched without your interactive shell environment. The extension warns when the language server is too old.
 
 You can also configure explicit paths:
 
@@ -47,7 +47,7 @@ Example:
 ```spar
 import pkg { readText } from "std/fs";
 
-function show(path: str) -> shell {
+fn show(path: str) -> shell {
     return shell {
         echo "${readText(path: path)}";
     };

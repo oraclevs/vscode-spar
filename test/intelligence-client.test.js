@@ -82,20 +82,20 @@ test('snippets cover current scripting, imports, startup hook, and shell functio
     'Shell function',
     'Startup hook',
     'Selective import',
-    'Type import',
+    'Generic struct',
     'Package import',
   ]) {
     assert.ok(snippets[name], `missing snippet ${name}`);
   }
 
-  assert.match(snippets['Startup hook'].body.join('\n'), /function startup\(\) -> shell/);
+  assert.match(snippets['Startup hook'].body.join('\n'), /fn startup\(\) -> shell/);
   assert.match(snippets['Shell function'].body.join('\n'), /return shell \{/);
   assert.match(snippets['Selective import'].body.join('\n'), /import \{/);
-  assert.match(snippets['Type import'].body.join('\n'), /import type \{/);
+  assert.match(snippets['Generic struct'].body.join('\n'), /struct /);
 });
 
 test('marketplace package version advances for the intelligence client milestone', () => {
-  assert.equal(manifest.version, '0.6.1');
+  assert.equal(manifest.version, '0.6.5');
 });
 
 test('language client uses a LogOutputChannel compatible with vscode-languageclient 9', () => {

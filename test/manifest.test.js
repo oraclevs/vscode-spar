@@ -9,7 +9,7 @@ const snippets = JSON.parse(fs.readFileSync(path.join(root, 'snippets', 'spar.js
 const languageConfiguration = JSON.parse(fs.readFileSync(path.join(root, 'language-configuration.json'), 'utf8'));
 
 test('version and identity', () => {
-  assert.equal(manifest.version, '0.6.1');
+  assert.equal(manifest.version, '0.6.5');
   assert.equal(manifest.name, 'vscode-spar');
   assert.equal(manifest.publisher, 'spar-lang');
 });

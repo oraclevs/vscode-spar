@@ -81,7 +81,7 @@ test('foreign shells hand their body to source.shell', async () => {
 
 test('built-in and user types get different scopes, including generic arguments', async () => {
   const lines = await tokenize([
-    'function run(x: int, tag: str = "a") -> shell { return shell { pwd }; };',
+    'fn run(x: int, tag: str = "a") -> shell { return shell { pwd }; };',
     'var xs: List<Thing> = [];',
     'var m: Map<str, Pair<Thing, int>> = f(a: gv, b: Devices::Android);',
   ].join('\n'));
@@ -95,22 +95,22 @@ test('built-in and user types get different scopes, including generic arguments'
 });
 
 test('type parameters are their own scope; conversion calls are built-in functions', async () => {
-  const lines = await tokenize('function identity<T>(value: T) -> T { return int(value); };');
+  const lines = await tokenize('fn identity<T>(value: T) -> T { return int(value); };');
   assert.equal(scopeOf(lines, 0, 'T'), 'entity.name.type.parameter.spar');
   assert.equal(scopeOf(lines, 0, 'int'), 'support.function.builtin.spar');
 });
 
 test('declaration keywords and control keywords have different scopes', async () => {
-  const lines = await tokenize('export var a: int = 1;\nfunction f() -> int { if a > 0 { return 1; } return 0; };');
+  const lines = await tokenize('export var a: int = 1;\nfn f() -> int { if a > 0 { return 1; } return 0; };');
   assert.equal(scopeOf(lines, 0, 'export'), 'keyword.declaration.spar');
   assert.equal(scopeOf(lines, 0, 'var'), 'keyword.declaration.variable.spar');
-  assert.equal(scopeOf(lines, 1, 'function'), 'keyword.declaration.function.spar');
+  assert.equal(scopeOf(lines, 1, 'fn'), 'keyword.declaration.function.spar');
   assert.equal(scopeOf(lines, 1, 'if'), 'keyword.control.spar');
   assert.equal(scopeOf(lines, 1, 'return'), 'keyword.control.spar');
 });
 
 test('a parameter named like package metadata is still a parameter', async () => {
-  const lines = await tokenize('function greet(name: str, version: int) -> str { return name; };');
+  const lines = await tokenize('fn greet(name: str, version: int) -> str { return name; };');
   assert.equal(scopeOf(lines, 0, 'name'), 'variable.other.spar');
   assert.equal(scopeOf(lines, 0, 'version'), 'variable.other.spar');
 });
@@ -167,4 +167,10 @@ test('attributes and schema declarations are highlighted', async () => {
   const lines = await tokenize('#[emit]\nstruct Server { port: int = 1; };\nschema Server {\n    port: int;\n};');
   assert.equal(scopeOf(lines, 0, 'emit'), 'entity.other.attribute-name.spar');
   assert.equal(scopeOf(lines, 2, 'schema'), 'keyword.declaration.type.spar');
+});
+
+test('generic method calls highlight the method and type argument', async () => {
+  const lines = await tokenize('response.json<Record>();');
+  assert.equal(scopeOf(lines, 0, 'json'), 'entity.name.function.spar');
+  assert.equal(scopeOf(lines, 0, 'Record'), 'entity.name.type.spar');
 });
