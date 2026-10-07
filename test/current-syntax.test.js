@@ -27,3 +27,33 @@ test('snippets include the implemented declarations and avoid pending syntax', (
   const bodies = Object.values(snippets).flatMap(snippet => snippet.body).join('\n');
   assert.doesNotMatch(bodies, /\b(match|defer|trait)\s*\{/);
 });
+
+test('~ marks a shell statement and the command after it is scoped as a command', async () => {
+  const lines = await tokenize([
+    'fn f() -> ShellResult<int, str> {',
+    '    ~ ls -la | grep foo;',
+    '    ~ cd /tmp;',
+    '    var cmd: int = 1;',
+    '    return ok(1)',
+    '};',
+  ].join('\n'));
+  assert.equal(scopeOf(lines, 1, '~'), 'keyword.control.shell.spar');
+  assert.equal(scopeOf(lines, 1, 'ls'), 'entity.name.function.command.shell.spar');
+  assert.equal(scopeOf(lines, 1, '-la'), 'constant.other.option.shell.spar');
+  assert.equal(scopeOf(lines, 1, 'grep'), 'entity.name.function.command.shell.spar');
+  assert.equal(scopeOf(lines, 2, 'cd'), 'support.function.builtin.shell.spar');
+  assert.equal(scopeOf(lines, 3, 'var'), 'keyword.declaration.variable.spar');
+});
+
+test('command and shell are ordinary identifiers; snippets use ShellResult', () => {
+  const bodies = Object.values(snippets).flatMap(snippet => snippet.body).join('\n');
+  assert.ok(snippets['Shell function'], 'ShellResult function snippet missing');
+  assert.match(bodies, /ShellResult</);
+  assert.doesNotMatch(bodies, /\bshell\s*(bash\s*)?\{/);
+  assert.doesNotMatch(bodies, /\bcommand\b/);
+});
+
+test('a bare ~ path is not a shell marker', async () => {
+  const lines = await tokenize('var home: str = "~/x";');
+  assert.notEqual(scopeOf(lines, 0, '~/x'), 'keyword.control.shell.spar');
+});

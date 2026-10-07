@@ -88,8 +88,8 @@ test('snippets cover current scripting, imports, startup hook, and shell functio
     assert.ok(snippets[name], `missing snippet ${name}`);
   }
 
-  assert.match(snippets['Startup hook'].body.join('\n'), /fn startup\(\) -> shell/);
-  assert.match(snippets['Shell function'].body.join('\n'), /return shell \{/);
+  assert.match(snippets['Startup hook'].body.join('\n'), /fn startup\(\) -> ShellResult/);
+  assert.match(snippets['Shell function'].body.join('\n'), /~ /);
   assert.match(snippets['Selective import'].body.join('\n'), /import \{/);
   assert.match(snippets['Generic struct'].body.join('\n'), /struct /);
 });
@@ -104,9 +104,9 @@ test('language client uses a LogOutputChannel compatible with vscode-languagecli
 });
 
 test('native shell block delimiters and statement rules exist (behavior is covered by grammar.test.js)', () => {
-  assert.match('shell {', new RegExp(grammar.repository.native_shell_block.begin));
+  assert.match('__shell {', new RegExp(grammar.repository.native_shell_block.begin));
   assert.doesNotMatch('shell bash {', new RegExp(grammar.repository.native_shell_block.begin));
-  assert.match('shell bash {', new RegExp(grammar.repository.foreign_bash_shell_block.begin));
+  assert.match('__shell bash {', new RegExp(grammar.repository.foreign_bash_shell_block.begin));
 
   assert.match('-c:v', new RegExp(grammar.repository.native_shell_flag.match));
   assert.ok(grammar.repository.native_shell_command_statement, 'missing native shell command statement rule');

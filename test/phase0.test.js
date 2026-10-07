@@ -60,7 +60,7 @@ test('canonical struct, generics, list, and error syntax is highlighted', () => 
   }
 
   const types = new RegExp(grammar.repository.types.match);
-  for (const type of ['List', 'error', 'shell']) {
+  for (const type of ['List', 'error', 'ShellResult']) {
     assert.match(type, types);
   }
 });

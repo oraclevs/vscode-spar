@@ -58,7 +58,7 @@ test('snippets have unique prefixes and valid bodies', () => {
     assert.ok(!prefixes.has(snippet.prefix), `duplicate prefix ${snippet.prefix}`);
     prefixes.add(snippet.prefix);
   }
-  for (const prefix of ['shell', 'fn-shell', 'import-pkg', 'task']) {
+  for (const prefix of ['sh', 'fn-shell', 'import-pkg', 'task']) {
     assert.ok(prefixes.has(prefix), `missing snippet prefix ${prefix}`);
   }
 });

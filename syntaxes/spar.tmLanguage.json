@@ -22,6 +22,12 @@
    "include": "#package_metadata"
   },
   {
+   "include": "#shell_marker_builtin_statement"
+  },
+  {
+   "include": "#shell_marker_command_statement"
+  },
+  {
    "include": "#foreign_bash_shell_block"
   },
   {
@@ -843,7 +849,7 @@
   },
   "types": {
    "name": "support.type.builtin.spar",
-   "match": "\\b(int|float|str|bool|List|error|section|void|shell)\\b"
+   "match": "\\b(int|float|str|bool|List|error|section|void|ShellResult)\\b"
   },
   "property_access": {
    "name": "variable.other.property.spar",
@@ -944,7 +950,7 @@
   "foreign_bash_shell_block": {
    "name": "meta.embedded.block.shell.bash.spar",
    "contentName": "source.shell",
-   "begin": "\\b(shell)\\s+(bash)\\s*(\\{)",
+   "begin": "\\b(__shell)\\s+(bash)\\s*(\\{)",
    "beginCaptures": {
     "1": {
      "name": "keyword.control.shell.spar"
@@ -992,7 +998,7 @@
   },
   "native_shell_block": {
    "name": "meta.embedded.block.shell.native.spar",
-   "begin": "\\b(shell)\\s*(\\{)",
+   "begin": "\\b(__shell)\\s*(\\{)",
    "beginCaptures": {
     "1": {
      "name": "keyword.control.shell.spar"
@@ -1107,6 +1113,12 @@
     },
     {
      "include": "#native_shell_braces"
+    },
+    {
+     "include": "#shell_marker_builtin_statement"
+    },
+    {
+     "include": "#shell_marker_command_statement"
     },
     {
      "include": "#native_shell_builtin_statement"
@@ -1335,7 +1347,7 @@
    "patterns": [
     {
      "name": "support.type.builtin.spar",
-     "match": "\\b(?:int|float|str|bool|void|shell|error|section|List|Map|Promise|Bytes)\\b(?!\\s*<)"
+     "match": "\\b(?:int|float|str|bool|void|ShellResult|error|section|List|Map|Promise|Bytes)\\b(?!\\s*<)"
     },
     {
      "begin": "\\b([A-Za-z_]\\w*)\\s*(<)",
@@ -1387,7 +1399,7 @@
    ]
   },
   "type_annotation": {
-   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|float|str|bool|void|shell|error|section|List|Map|Promise|Bytes)\\b|[A-Z]\\w*\\b(?!\\s*::)))",
+   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|float|str|bool|void|ShellResult|error|section|List|Map|Promise|Bytes)\\b|[A-Z]\\w*\\b(?!\\s*::)))",
    "beginCaptures": {
     "1": {
      "name": "punctuation.separator.type-annotation.spar"
@@ -1561,6 +1573,86 @@
      "name": "entity.name.type.spar"
     }
    }
+  },
+  "shell_marker_builtin_statement": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*(~)(?=\\s)\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)\\b(cd|pwd|dirs|pushd|popd|alias|unalias|export|unset|source|reload|exit|logout|exec|history|jobs|fg|bg|wait|disown|kill|which|type|command|builtin|hash|echo|printf|read|umask|ulimit|help|deactivate|path)\\b",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.shell.spar"
+    },
+    "2": {
+     "patterns": [
+      {
+       "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+       "captures": {
+        "1": {
+         "name": "variable.other.environment.shell.spar"
+        },
+        "2": {
+         "name": "keyword.operator.assignment.shell.spar"
+        },
+        "3": {
+         "name": "string.unquoted.argument.shell.spar"
+        }
+       }
+      }
+     ]
+    },
+    "3": {
+     "name": "support.function.builtin.shell.spar"
+    }
+   },
+   "end": ";|(?<!\\\\)(?=\\n)|(?=\\}|\\))",
+   "endCaptures": {
+    "0": {
+     "name": "keyword.operator.shell.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_statement_body"
+    }
+   ]
+  },
+  "shell_marker_command_statement": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*(~)(?=\\s)\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)([A-Za-z_./~][\\w./~:+-]*)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.shell.spar"
+    },
+    "2": {
+     "patterns": [
+      {
+       "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+       "captures": {
+        "1": {
+         "name": "variable.other.environment.shell.spar"
+        },
+        "2": {
+         "name": "keyword.operator.assignment.shell.spar"
+        },
+        "3": {
+         "name": "string.unquoted.argument.shell.spar"
+        }
+       }
+      }
+     ]
+    },
+    "3": {
+     "name": "entity.name.function.command.shell.spar"
+    }
+   },
+   "end": ";|(?<!\\\\)(?=\\n)|(?=\\}|\\))",
+   "endCaptures": {
+    "0": {
+     "name": "keyword.operator.shell.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_statement_body"
+    }
+   ]
   }
  }
 }

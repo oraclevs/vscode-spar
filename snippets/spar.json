@@ -66,12 +66,11 @@
   },
   "Shell function": {
     "prefix": "fn-shell",
-    "description": "Declare a function that returns a native shell plan",
+    "description": "Declare a function that runs shell commands and returns ShellResult",
     "body": [
-      "fn ${1:name}(${2}) -> shell {",
-      "    return shell {",
-      "        ${3:command};",
-      "    };",
+      "fn ${1:name}(${2}) -> ShellResult<${3:int}, ${4:str}> {",
+      "    ~ ${5:echo hi};",
+      "    return ok(value: ${6:0});",
       "};"
     ]
   },
@@ -79,10 +78,9 @@
     "prefix": "startup",
     "description": "Declare the canonical Sparsh startup hook",
     "body": [
-      "fn startup() -> shell {",
-      "    return shell {",
-      "        ${1:nitch};",
-      "    };",
+      "fn startup() -> ShellResult<int, str> {",
+      "    ~ ${1:nitch};",
+      "    return ok(value: 0);",
       "};"
     ]
   },
@@ -107,22 +105,11 @@
       "var ${1:name}: ${2:str} = ${3:value};"
     ]
   },
-  "Native shell block": {
-    "prefix": "shell",
-    "description": "Create a native Spar shell plan",
+  "Shell statement": {
+    "prefix": "sh",
+    "description": "Run a shell command with the ~ marker",
     "body": [
-      "shell {",
-      "    ${1:command};",
-      "}"
-    ]
-  },
-  "Bash shell block": {
-    "prefix": "shell-bash",
-    "description": "Create a foreign Bash shell block",
-    "body": [
-      "shell bash {",
-      "    ${1:command}",
-      "}"
+      "~ ${1:echo hi};"
     ]
   },
   "Task": {
@@ -142,7 +129,7 @@
     "description": "Add a bash run block to a task",
     "body": [
       "run bash {",
-      "    ${1:command}",
+      "    ${1:echo hi}",
       "};"
     ]
   },
