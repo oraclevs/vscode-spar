@@ -28,12 +28,6 @@
    "include": "#shell_marker_command_statement"
   },
   {
-   "include": "#foreign_bash_shell_block"
-  },
-  {
-   "include": "#native_shell_block"
-  },
-  {
    "include": "#command_substitution"
   },
   {
@@ -947,39 +941,6 @@
    "name": "variable.other.spar",
    "match": "[a-zA-Z_][a-zA-Z0-9_]*"
   },
-  "foreign_bash_shell_block": {
-   "name": "meta.embedded.block.shell.bash.spar",
-   "contentName": "source.shell",
-   "begin": "\\b(__shell)\\s+(bash)\\s*(\\{)",
-   "beginCaptures": {
-    "1": {
-     "name": "keyword.control.shell.spar"
-    },
-    "2": {
-     "name": "constant.language.shell-name.spar"
-    },
-    "3": {
-     "name": "punctuation.section.embedded.begin.spar"
-    }
-   },
-   "end": "\\}",
-   "endCaptures": {
-    "0": {
-     "name": "punctuation.section.embedded.end.spar"
-    }
-   },
-   "patterns": [
-    {
-     "include": "#native_shell_interpolation"
-    },
-    {
-     "include": "#foreign_bash_shell_braces"
-    },
-    {
-     "include": "source.shell"
-    }
-   ]
-  },
   "foreign_bash_shell_braces": {
    "contentName": "source.shell",
    "begin": "\\{",
@@ -993,29 +954,6 @@
     },
     {
      "include": "source.shell"
-    }
-   ]
-  },
-  "native_shell_block": {
-   "name": "meta.embedded.block.shell.native.spar",
-   "begin": "\\b(__shell)\\s*(\\{)",
-   "beginCaptures": {
-    "1": {
-     "name": "keyword.control.shell.spar"
-    },
-    "2": {
-     "name": "punctuation.section.embedded.begin.spar"
-    }
-   },
-   "end": "\\}",
-   "endCaptures": {
-    "0": {
-     "name": "punctuation.section.embedded.end.spar"
-    }
-   },
-   "patterns": [
-    {
-     "include": "#native_shell_body"
     }
    ]
   },

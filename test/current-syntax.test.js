@@ -34,7 +34,7 @@ test('~ marks a shell statement and the command after it is scoped as a command'
     '    ~ ls -la | grep foo;',
     '    ~ cd /tmp;',
     '    var cmd: int = 1;',
-    '    return ok(1)',
+    '    return ok(value: 1);',
     '};',
   ].join('\n'));
   assert.equal(scopeOf(lines, 1, '~'), 'keyword.control.shell.spar');

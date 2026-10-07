@@ -4,33 +4,36 @@ const { tokenize, scopeOf } = require('./helpers/tokenize');
 
 test('native shell statements separate commands, flags, arguments and operators', async () => {
   const lines = await tokenize([
-    '__shell {',
+    'task B {',
+    '    run {',
     '    ls -la | grep foo > out.txt 2>&1;',
     '    FOO=bar make -j 4 all;',
     '    cd /tmp;',
-    '}',
+    '    };',
+    '};',
   ].join('\n'));
-  assert.equal(scopeOf(lines, 1, 'ls'), 'entity.name.function.command.shell.spar');
-  assert.equal(scopeOf(lines, 1, '-la'), 'constant.other.option.shell.spar');
-  assert.equal(scopeOf(lines, 1, '|'), 'keyword.operator.shell.spar');
-  assert.equal(scopeOf(lines, 1, 'grep'), 'entity.name.function.command.shell.spar');
-  assert.equal(scopeOf(lines, 1, 'foo'), 'string.unquoted.argument.shell.spar');
-  assert.equal(scopeOf(lines, 1, '>'), 'keyword.operator.redirect.shell.spar');
-  assert.equal(scopeOf(lines, 1, '2>&1'), 'keyword.operator.redirect.shell.spar');
-  assert.equal(scopeOf(lines, 2, 'FOO'), 'variable.other.environment.shell.spar');
-  assert.equal(scopeOf(lines, 2, 'make'), 'entity.name.function.command.shell.spar');
-  assert.equal(scopeOf(lines, 3, 'cd'), 'support.function.builtin.shell.spar');
+  assert.equal(scopeOf(lines, 2, 'ls'), 'entity.name.function.command.shell.spar');
+  assert.equal(scopeOf(lines, 2, '-la'), 'constant.other.option.shell.spar');
+  assert.equal(scopeOf(lines, 2, '|'), 'keyword.operator.shell.spar');
+  assert.equal(scopeOf(lines, 2, 'grep'), 'entity.name.function.command.shell.spar');
+  assert.equal(scopeOf(lines, 2, 'foo'), 'string.unquoted.argument.shell.spar');
+  assert.equal(scopeOf(lines, 2, '>'), 'keyword.operator.redirect.shell.spar');
+  assert.equal(scopeOf(lines, 2, '2>&1'), 'keyword.operator.redirect.shell.spar');
+  assert.equal(scopeOf(lines, 3, 'FOO'), 'variable.other.environment.shell.spar');
+  assert.equal(scopeOf(lines, 3, 'make'), 'entity.name.function.command.shell.spar');
+  assert.equal(scopeOf(lines, 4, 'cd'), 'support.function.builtin.shell.spar');
 });
 
 test('key=value arguments are arguments, not environment assignments', async () => {
-  const lines = await tokenize('__shell {\n    ffprobe -of default=noprint_wrappers=1 format=duration;\n}');
-  assert.equal(scopeOf(lines, 1, 'default=noprint_wrappers=1'), 'string.unquoted.argument.shell.spar');
-  assert.equal(scopeOf(lines, 1, 'format=duration'), 'string.unquoted.argument.shell.spar');
+  const lines = await tokenize('task B {\n    run {\n    ffprobe -of default=noprint_wrappers=1 format=duration;\n    };\n};');
+  assert.equal(scopeOf(lines, 2, 'default=noprint_wrappers=1'), 'string.unquoted.argument.shell.spar');
+  assert.equal(scopeOf(lines, 2, 'format=duration'), 'string.unquoted.argument.shell.spar');
 });
 
 test('Spar statements inside shell blocks stay Spar, not shell arguments', async () => {
   const lines = await tokenize([
-    '__shell {',
+    'task B {',
+    '    run {',
     '    var n: int = 2;',
     '    n = n + 1;',
     '    println(n);',
@@ -39,23 +42,24 @@ test('Spar statements inside shell blocks stay Spar, not shell arguments', async
     '    } else {',
     '        pwd;',
     '    }',
-    '}',
+    '    };',
+    '};',
   ].join('\n'));
-  assert.equal(scopeOf(lines, 1, 'var'), 'keyword.declaration.variable.spar');
-  assert.equal(scopeOf(lines, 1, 'int'), 'support.type.builtin.spar');
-  assert.equal(scopeOf(lines, 2, 'n'), 'variable.other.assignment.spar');
-  assert.equal(scopeOf(lines, 3, 'println'), 'support.function.builtin.spar');
-  assert.equal(scopeOf(lines, 4, 'if'), 'keyword.control.spar');
-  assert.equal(scopeOf(lines, 5, 'echo'), 'support.function.builtin.shell.spar');
-  assert.equal(scopeOf(lines, 6, 'else'), 'keyword.control.spar');
-  assert.equal(scopeOf(lines, 7, 'pwd'), 'support.function.builtin.shell.spar');
+  assert.equal(scopeOf(lines, 2, 'var'), 'keyword.declaration.variable.spar');
+  assert.equal(scopeOf(lines, 2, 'int'), 'support.type.builtin.spar');
+  assert.equal(scopeOf(lines, 3, 'n'), 'variable.other.assignment.spar');
+  assert.equal(scopeOf(lines, 4, 'println'), 'support.function.builtin.spar');
+  assert.equal(scopeOf(lines, 5, 'if'), 'keyword.control.spar');
+  assert.equal(scopeOf(lines, 6, 'echo'), 'support.function.builtin.shell.spar');
+  assert.equal(scopeOf(lines, 7, 'else'), 'keyword.control.spar');
+  assert.equal(scopeOf(lines, 8, 'pwd'), 'support.function.builtin.shell.spar');
 });
 
 test('${} interpolation inside shell strings is a Spar expression', async () => {
-  const lines = await tokenize('__shell {\n    echo "Compressing ${input}";\n}');
-  assert.equal(scopeOf(lines, 1, '${'), 'punctuation.definition.template-expression.begin.spar');
-  assert.equal(scopeOf(lines, 1, 'input'), 'variable.other.spar');
-  assert.equal(scopeOf(lines, 1, '}'), 'punctuation.definition.template-expression.end.spar');
+  const lines = await tokenize('task B {\n    run {\n    echo "Compressing ${input}";\n    };\n};');
+  assert.equal(scopeOf(lines, 2, '${'), 'punctuation.definition.template-expression.begin.spar');
+  assert.equal(scopeOf(lines, 2, 'input'), 'variable.other.spar');
+  assert.equal(scopeOf(lines, 2, '}'), 'punctuation.definition.template-expression.end.spar');
 });
 
 test('$( ) substitution highlights its own command, flags and interpolation', async () => {
@@ -67,21 +71,14 @@ test('$( ) substitution highlights its own command, flags and interpolation', as
 });
 
 test('backslash continues a command onto the next line', async () => {
-  const lines = await tokenize('__shell {\n    cat a.log \\\n        b.log | wc -l;\n}');
-  assert.equal(scopeOf(lines, 2, 'b.log'), 'string.unquoted.argument.shell.spar');
-  assert.equal(scopeOf(lines, 2, 'wc'), 'entity.name.function.command.shell.spar');
-});
-
-test('foreign shells hand their body to source.shell', async () => {
-  const lines = await tokenize('var b: __shell = __shell bash {\n    echo $HOME | wc -l\n};');
-  assert.equal(scopeOf(lines, 0, 'bash'), 'constant.language.shell-name.spar');
-  const body = lines[1][0].scopes;
-  assert.ok(body.includes('source.shell'), `body scopes were ${body.join(' ')}`);
+  const lines = await tokenize('task B {\n    run {\n    cat a.log \\\n        b.log | wc -l;\n    };\n};');
+  assert.equal(scopeOf(lines, 3, 'b.log'), 'string.unquoted.argument.shell.spar');
+  assert.equal(scopeOf(lines, 3, 'wc'), 'entity.name.function.command.shell.spar');
 });
 
 test('built-in and user types get different scopes, including generic arguments', async () => {
   const lines = await tokenize([
-    'fn run(x: int, tag: str = "a") -> __shell { return __shell { pwd }; };',
+    'fn run(x: int, tag: str = "a") -> ShellResult<int, str> { ~ pwd; return ok(value: 0); };',
     'var xs: List<Thing> = [];',
     'var m: Map<str, Pair<Thing, int>> = f(a: gv, b: Devices::Android);',
   ].join('\n'));
@@ -173,4 +170,18 @@ test('generic method calls highlight the method and type argument', async () => 
   const lines = await tokenize('response.json<Record>();');
   assert.equal(scopeOf(lines, 0, 'json'), 'entity.name.function.spar');
   assert.equal(scopeOf(lines, 0, 'Record'), 'entity.name.type.spar');
+});
+
+test('shell and __shell are not block keywords in user source', async () => {
+  for (const opener of ['shell', '__shell']) {
+    const lines = await tokenize(`${opener} {\n    ls -la;\n}`);
+    assert.notEqual(scopeOf(lines, 0, opener), 'keyword.control.shell.spar');
+    assert.ok(!lines[1].some((t) => t.scopes.some((s) => s.includes('meta.embedded.block.shell'))), opener);
+  }
+});
+
+test('~ git status is a shell statement with an external command', async () => {
+  const lines = await tokenize('fn f() -> ShellResult<int, str> {\n    ~ git status;\n    return ok(value: 0);\n};');
+  assert.equal(scopeOf(lines, 1, '~'), 'keyword.control.shell.spar');
+  assert.equal(scopeOf(lines, 1, 'git'), 'entity.name.function.command.shell.spar');
 });

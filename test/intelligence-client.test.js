@@ -48,8 +48,9 @@ test('extension declares the intelligence-core shell semantic token contract', (
 });
 
 test('native shell and foreign bash blocks have distinct TextMate grammars', () => {
-  assert.ok(grammar.repository.native_shell_block, 'missing native shell block grammar');
-  assert.ok(grammar.repository.foreign_bash_shell_block, 'missing shell bash embedded grammar');
+  assert.ok(!grammar.repository.native_shell_block, 'shell blocks are not user syntax');
+  assert.ok(!grammar.repository.foreign_bash_shell_block, 'shell bash blocks are not user syntax');
+  assert.ok(grammar.repository.shell_marker_command_statement, 'missing ~ statement grammar');
   assert.ok(grammar.repository.native_shell_flag, 'missing native shell flag grammar');
   assert.ok(grammar.repository.native_shell_interpolation, 'missing native shell interpolation grammar');
 
@@ -104,10 +105,6 @@ test('language client uses a LogOutputChannel compatible with vscode-languagecli
 });
 
 test('native shell block delimiters and statement rules exist (behavior is covered by grammar.test.js)', () => {
-  assert.match('__shell {', new RegExp(grammar.repository.native_shell_block.begin));
-  assert.doesNotMatch('shell bash {', new RegExp(grammar.repository.native_shell_block.begin));
-  assert.match('__shell bash {', new RegExp(grammar.repository.foreign_bash_shell_block.begin));
-
   assert.match('-c:v', new RegExp(grammar.repository.native_shell_flag.match));
   assert.ok(grammar.repository.native_shell_command_statement, 'missing native shell command statement rule');
   assert.ok(grammar.repository.native_shell_builtin_statement, 'missing native shell builtin statement rule');
