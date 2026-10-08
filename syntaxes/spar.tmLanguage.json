@@ -526,7 +526,7 @@
    ]
   },
   "task_run_spar_block": {
-   "comment": "`run [spar] [os] { ... }`: native Spar shell language, same body grammar as `shell { }`.",
+   "comment": "`run [spar] [os] { ... }`: native Spar shell language, same body grammar as a `ShellResult` function body.",
    "name": "meta.embedded.block.shell.native.spar",
    "begin": "\\b(run)\\b(?:\\s+(spar)\\b)?(?:\\s+(linux|macos|windows)\\b)?\\s*(\\{)",
    "beginCaptures": {
