@@ -51,6 +51,10 @@
         "extensions": [
           ".spar"
         ],
+        "filenames": [
+          "SparManifest.spar",
+          "SparLock.spar"
+        ],
         "configuration": "./language-configuration.json",
         "icon": {
           "light": "./icons/spar-file.svg",

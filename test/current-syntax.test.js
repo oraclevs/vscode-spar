@@ -8,7 +8,7 @@ test('current declarations, await, package imports, and modulo have distinct sco
     'const LIMIT: int = 5;',
     'async fn load() -> HttpResponse { return await get(url: "https://example.com"); };',
     'impl User { fn adult(self) -> bool { return true; }; };',
-    'import pkg { get } from "std/http";',
+    'use pkg std::http::{get};',
     'var rem: int = 9 % 4;',
   ].join('\n'));
   assert.equal(scopeOf(lines, 0, 'const'), 'keyword.declaration.constant.spar');
@@ -21,16 +21,17 @@ test('current declarations, await, package imports, and modulo have distinct sco
 });
 
 test('snippets include the implemented declarations and avoid pending syntax', () => {
-  for (const name of ['Compile-time constant', 'Enum', 'Tuple binding', 'Async function', 'Named package import', 'Named native import']) {
+  for (const name of ['Compile-time constant', 'Enum', 'Tuple binding', 'Async function', 'Named package import', 'Named local module import']) {
     assert.ok(snippets[name], `${name} snippet missing`);
   }
   const bodies = Object.values(snippets).flatMap(snippet => snippet.body).join('\n');
   assert.doesNotMatch(bodies, /\b(match|defer|trait)\s*\{/);
+  assert.doesNotMatch(bodies, /\bimport\b|\bstr\b/);
 });
 
 test('~ marks a shell statement and the command after it is scoped as a command', async () => {
   const lines = await tokenize([
-    'fn f() -> ShellResult<int, str> {',
+    'fn f() -> ShellResult<int, string> {',
     '    ~ ls -la | grep foo;',
     '    ~ cd /tmp;',
     '    var cmd: int = 1;',
@@ -54,6 +55,6 @@ test('command and shell are ordinary identifiers; snippets use ShellResult', () 
 });
 
 test('a bare ~ path is not a shell marker', async () => {
-  const lines = await tokenize('var home: str = "~/x";');
+  const lines = await tokenize('var home: string = "~/x";');
   assert.notEqual(scopeOf(lines, 0, '~/x'), 'keyword.control.shell.spar');
 });

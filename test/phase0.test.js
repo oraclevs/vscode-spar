@@ -11,6 +11,16 @@ const grammar = JSON.parse(
 const languageConfiguration = JSON.parse(
   fs.readFileSync(path.join(root, 'language-configuration.json'), 'utf8'),
 );
+const { tokenize, scopeOf } = require('./helpers/tokenize');
+
+test('file environment attributes have directive and typed path scopes', async () => {
+  const noEnv = await tokenize('#![no_env]');
+  assert.equal(scopeOf(noEnv, 0, 'no_env'), 'keyword.other.directive.spar');
+  const loadEnv = await tokenize('#![LoadEnv(path:".env.local")]');
+  assert.equal(scopeOf(loadEnv, 0, 'LoadEnv'), 'keyword.other.directive.spar');
+  assert.equal(scopeOf(loadEnv, 0, 'path'), 'variable.parameter.spar');
+  assert.equal(scopeOf(loadEnv, 0, '.env.local'), 'string.quoted.double.spar');
+});
 
 test('Phase 0 scripting syntax is highlighted', () => {
   const keywords = grammar.repository.keywords.match;

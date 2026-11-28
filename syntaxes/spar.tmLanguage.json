@@ -52,6 +52,9 @@
    "include": "#impl_declarations"
   },
   {
+   "include": "#trait_declarations"
+  },
+  {
    "include": "#function_declarations"
   },
   {
@@ -134,14 +137,14 @@
  "repository": {
   "shebang": {
    "name": "comment.line.shebang.spar",
-   "match": "\\A#!.*$"
+   "match": "\\A#!/.*$"
   },
   "file_pragmas": {
    "comment": "File pragmas are only valid as the first item in a Spar file.",
    "patterns": [
     {
      "name": "meta.preprocessor.load-env.spar",
-     "begin": "\\A(@)(LoadEnv)\\b\\s*(\\()",
+     "begin": "\\A(#!\\[)(LoadEnv)(\\()(path)(:)",
      "beginCaptures": {
       "1": {
        "name": "punctuation.definition.directive.spar"
@@ -151,12 +154,21 @@
       },
       "3": {
        "name": "punctuation.definition.arguments.begin.spar"
+      },
+      "4": {
+       "name": "variable.parameter.spar"
+      },
+      "5": {
+       "name": "punctuation.separator.key-value.spar"
       }
      },
-     "end": "(\\))",
+     "end": "(\\))(\\])",
      "endCaptures": {
       "1": {
        "name": "punctuation.definition.arguments.end.spar"
+      },
+      "2": {
+       "name": "punctuation.definition.directive.spar"
       }
      },
      "patterns": [
@@ -166,13 +178,16 @@
      ]
     },
     {
-     "match": "\\A(@)(LoadEnv)\\b",
+     "match": "\\A(#!\\[)(LoadEnv|no_env)(\\])",
      "captures": {
       "1": {
        "name": "punctuation.definition.directive.spar"
       },
       "2": {
        "name": "keyword.other.directive.spar"
+      },
+      "3": {
+       "name": "punctuation.definition.directive.spar"
       }
      }
     }
@@ -778,14 +793,14 @@
   },
   "keywords": {
    "name": "keyword.control.spar",
-   "match": "\\b(var|const|mut|export|import|dynamic|as|private|struct|if|else|for|while|loop|in|break|continue|return|await|try|catch)\\b"
+   "match": "\\b(var|const|mut|export|dynamic|as|private|struct|if|else|for|while|loop|in|break|continue|return|await|try|catch)\\b"
   },
   "contextual_keywords": {
-   "comment": "Spar's contextual keywords (type, schema, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions — matched by what follows/precedes, same discipline the parser itself uses.",
+   "comment": "Scope selectors and other contextual words are highlighted at their syntax positions.",
    "patterns": [
     {
-     "comment": "Package import marker in import pkg declarations.",
-     "match": "\\b(import)\\s+(pkg)\\b",
+     "comment": "Canonical package and local-module imports.",
+     "match": "\\b(use)\\s+(pkg|mod)\\b",
      "captures": {
       "1": {
        "name": "keyword.declaration.spar"
@@ -806,35 +821,6 @@
      "match": "\\bschema\\b(?=\\s*\\??\\s*[a-zA-Z_])"
     },
     {
-     "comment": "'import asPartOf \"path\";'",
-     "match": "\\b(import)\\s+(asPartOf)\\b",
-     "captures": {
-      "1": {
-       "name": "keyword.control.spar"
-      },
-      "2": {
-       "name": "keyword.control.import.spar"
-      }
-     }
-    },
-    {
-     "comment": "'import type { A, B } from \"path\";' — the type-selective import form",
-     "match": "\\b(import)\\s+(type)\\b",
-     "captures": {
-      "1": {
-       "name": "keyword.control.spar"
-      },
-      "2": {
-       "name": "keyword.declaration.type.spar"
-      }
-     }
-    },
-    {
-     "comment": "'import { A, B } from \"path\";' / 'import type { A } from \"path\";'",
-     "name": "keyword.control.import.spar",
-     "match": "\\bfrom\\b(?=\\s*\")"
-    },
-    {
      "comment": "'self::field' — self-reference inside a section's own field values",
      "name": "variable.language.self.spar",
      "match": "\\bself\\b(?=\\s*::)"
@@ -843,7 +829,7 @@
   },
   "types": {
    "name": "support.type.builtin.spar",
-   "match": "\\b(int|float|str|bool|List|error|section|void|ShellResult)\\b"
+   "match": "\\b(int|i64|float|f64|string|bool|List|error|section|void|ShellResult)\\b"
   },
   "property_access": {
    "name": "variable.other.property.spar",
@@ -1285,7 +1271,7 @@
    "patterns": [
     {
      "name": "support.type.builtin.spar",
-     "match": "\\b(?:int|float|str|bool|void|ShellResult|error|section|List|Map|Promise|Bytes)\\b(?!\\s*<)"
+     "match": "\\b(?:int|i64|float|f64|string|bool|void|ShellResult|error|section|List|Map|Promise|Bytes)\\b(?!\\s*<)"
     },
     {
      "begin": "\\b([A-Za-z_]\\w*)\\s*(<)",
@@ -1337,7 +1323,7 @@
    ]
   },
   "type_annotation": {
-   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|float|str|bool|void|ShellResult|error|section|List|Map|Promise|Bytes)\\b|[A-Z]\\w*\\b(?!\\s*::)))",
+   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|i64|float|f64|string|bool|void|ShellResult|error|section|List|Map|Promise|Bytes)\\b|[A-Z]\\w*\\b(?!\\s*::)))",
    "beginCaptures": {
     "1": {
      "name": "punctuation.separator.type-annotation.spar"
@@ -1451,7 +1437,7 @@
   },
   "declaration_keywords": {
    "name": "keyword.declaration.spar",
-   "match": "\\b(export|import|dynamic|as|private|struct|impl|async|mut)\\b"
+   "match": "\\b(export|use|dynamic|as|private|struct|trait|impl|async|mut)\\b"
   },
   "attributes": {
    "comment": "'#[name]' attributes on top-level structs and vars",
@@ -1502,7 +1488,24 @@
    ]
   },
   "impl_declarations": {
-   "match": "\\b(impl)\\s+([A-Z][A-Za-z0-9_]*)\\b(?=\\s*\\{)",
+   "match": "\\b(impl)\\s+(?:([A-Z][A-Za-z0-9_]*)\\s+(for)\\s+)?([A-Z][A-Za-z0-9_]*)\\b(?=\\s*\\{)",
+   "captures": {
+    "1": {
+     "name": "keyword.declaration.spar"
+    },
+    "2": {
+     "name": "entity.name.type.spar"
+    },
+    "3": {
+     "name": "keyword.control.spar"
+    },
+    "4": {
+     "name": "entity.name.type.spar"
+    }
+   }
+  },
+  "trait_declarations": {
+   "match": "\\b(trait)\\s+([A-Z][A-Za-z0-9_]*)\\b(?=\\s*\\{)",
    "captures": {
     "1": {
      "name": "keyword.declaration.spar"

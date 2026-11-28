@@ -4,7 +4,7 @@
     "description": "Declare a struct with explicitly typed fields",
     "body": [
       "struct ${1:Name} {",
-      "    ${2:field}: ${3:str};",
+      "    ${2:field}: ${3:string};",
       "};"
     ]
   },
@@ -12,7 +12,7 @@
     "prefix": "list-var",
     "description": "Declare a variable with canonical List<T> syntax",
     "body": [
-      "var ${1:values}: List<${2:str}> = [${3}];"
+      "var ${1:values}: List<${2:string}> = [${3}];"
     ]
   },
   "While loop": {
@@ -68,7 +68,7 @@
     "prefix": "fn-shell",
     "description": "Declare a function that runs shell commands and returns ShellResult",
     "body": [
-      "fn ${1:name}(${2}) -> ShellResult<${3:int}, ${4:str}> {",
+      "fn ${1:name}(${2}) -> ShellResult<${3:int}, ${4:string}> {",
       "    ~ ${5:echo hi};",
       "    return ok(value: ${6:0});",
       "};"
@@ -78,31 +78,31 @@
     "prefix": "startup",
     "description": "Declare the canonical Sparsh startup hook",
     "body": [
-      "fn startup() -> ShellResult<int, str> {",
+      "fn startup() -> ShellResult<int, string> {",
       "    ~ ${1:nitch};",
       "    return ok(value: 0);",
       "};"
     ]
   },
   "Selective import": {
-    "prefix": "import-select",
+    "prefix": "use-mod-select",
     "description": "Import selected exports from a Spar module",
     "body": [
-      "import { ${1:symbol} } from \"${2:./module.spar}\";"
+      "use mod ${2:module}::{${1:symbol}};"
     ]
   },
   "Package import": {
-    "prefix": "import-pkg",
+    "prefix": "use-pkg",
     "description": "Import selected exports from stdlib or a package",
     "body": [
-      "import pkg { ${1:symbol} } from \"${2:std/fs}\";"
+      "use pkg ${2:std::fs}::{${1:symbol}};"
     ]
   },
   "Variable": {
     "prefix": "var",
     "description": "Declare a typed Spar variable",
     "body": [
-      "var ${1:name}: ${2:str} = ${3:value};"
+      "var ${1:name}: ${2:string} = ${3:value};"
     ]
   },
   "Shell statement": {
@@ -153,7 +153,7 @@
     "prefix": "field-option",
     "description": "Declare an Option field with an explicit absent default",
     "body": [
-      "${1:field}: Option<${2:str}> = none();"
+      "${1:field}: Option<${2:string}> = none();"
     ]
   },
   "Compile-time constant": {
@@ -187,24 +187,24 @@
     ]
   },
   "Named package import": {
-    "prefix": "import-pkg-name",
+    "prefix": "use-pkg-name",
     "description": "Import a package namespace",
     "body": [
-      "import pkg ${1:http};"
+      "use pkg ${1:http};"
     ]
   },
-  "Named native import": {
-    "prefix": "import-native",
-    "description": "Import a registered native module",
+  "Named local module import": {
+    "prefix": "use-mod-name",
+    "description": "Import a local Spar module namespace",
     "body": [
-      "import ${1:nativeTcp};"
+      "use mod ${1:models} as ${2:md};"
     ]
   },
   "Type import": {
-    "prefix": "import-type",
+    "prefix": "use-mod-type",
     "description": "Import selected type exports from a Spar module",
     "body": [
-      "import type { ${1:Type} } from \"${2:./types.spar}\";"
+      "use mod ${2:types}::${1:Type};"
     ]
   }
 }

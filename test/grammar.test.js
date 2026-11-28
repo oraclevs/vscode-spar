@@ -63,7 +63,7 @@ test('${} interpolation inside shell strings is a Spar expression', async () => 
 });
 
 test('$( ) substitution highlights its own command, flags and interpolation', async () => {
-  const lines = await tokenize('var d: str = $(ffprobe -v error "${input}");');
+  const lines = await tokenize('var d: string = $(ffprobe -v error "${input}");');
   assert.equal(scopeOf(lines, 0, 'ffprobe'), 'entity.name.function.command.shell.spar');
   assert.equal(scopeOf(lines, 0, '-v'), 'constant.other.option.shell.spar');
   assert.equal(scopeOf(lines, 0, 'error'), 'string.unquoted.argument.shell.spar');
@@ -78,17 +78,34 @@ test('backslash continues a command onto the next line', async () => {
 
 test('built-in and user types get different scopes, including generic arguments', async () => {
   const lines = await tokenize([
-    'fn run(x: int, tag: str = "a") -> ShellResult<int, str> { ~ pwd; return ok(value: 0); };',
+    'fn run(x: int, tag: string = "a") -> ShellResult<int, string> { ~ pwd; return ok(value: 0); };',
     'var xs: List<Thing> = [];',
-    'var m: Map<str, Pair<Thing, int>> = f(a: gv, b: Devices::Android);',
+    'var m: Map<string, Pair<Thing, int>> = f(a: gv, b: Devices::Android);',
   ].join('\n'));
-  assert.equal(scopeOf(lines, 0, 'str'), 'support.type.builtin.spar');
+  assert.equal(scopeOf(lines, 0, 'string'), 'support.type.builtin.spar');
   assert.equal(scopeOf(lines, 1, 'List'), 'support.type.builtin.spar');
   assert.equal(scopeOf(lines, 1, 'Thing'), 'entity.name.type.spar');
   assert.equal(scopeOf(lines, 2, 'Map'), 'support.type.builtin.spar');
   assert.equal(scopeOf(lines, 2, 'Pair'), 'entity.name.type.spar');
   assert.equal(scopeOf(lines, 2, 'gv'), 'variable.other.spar');
   assert.equal(scopeOf(lines, 2, 'Devices'), 'entity.name.namespace.spar');
+});
+
+test('canonical imports and numeric aliases are highlighted without legacy type aliases', async () => {
+  const lines = await tokenize('use mod models as md;\nuse pkg std::fs::{readText};\nvar size: i64 = 1;\nvar ratio: f64 = 0.5;\nvar old: str = "x";\nimport "old.spar";');
+  assert.equal(scopeOf(lines, 0, 'mod'), 'keyword.control.import.spar');
+  assert.equal(scopeOf(lines, 1, 'pkg'), 'keyword.control.import.spar');
+  assert.equal(scopeOf(lines, 2, 'i64'), 'support.type.builtin.spar');
+  assert.equal(scopeOf(lines, 3, 'f64'), 'support.type.builtin.spar');
+  assert.notEqual(scopeOf(lines, 4, 'str'), 'support.type.builtin.spar');
+  assert.notEqual(scopeOf(lines, 5, 'import'), 'keyword.declaration.spar');
+});
+
+test('trait declarations and implementations have declaration scopes', async () => {
+  const lines = await tokenize('trait Describe { function describe(self) -> string; };\nimpl Describe for User { function describe(self) -> string { return self.name; }; };');
+  assert.equal(scopeOf(lines, 0, 'trait'), 'keyword.declaration.spar');
+  assert.equal(scopeOf(lines, 1, 'impl'), 'keyword.declaration.spar');
+  assert.equal(scopeOf(lines, 1, 'Describe'), 'entity.name.type.spar');
 });
 
 test('type parameters are their own scope; conversion calls are built-in functions', async () => {
@@ -107,7 +124,7 @@ test('declaration keywords and control keywords have different scopes', async ()
 });
 
 test('a parameter named like package metadata is still a parameter', async () => {
-  const lines = await tokenize('fn greet(name: str, version: int) -> str { return name; };');
+  const lines = await tokenize('fn greet(name: string, version: int) -> string { return name; };');
   assert.equal(scopeOf(lines, 0, 'name'), 'variable.other.spar');
   assert.equal(scopeOf(lines, 0, 'version'), 'variable.other.spar');
 });
@@ -116,6 +133,12 @@ test('task names take no brackets and are scoped as task names', async () => {
   const lines = await tokenize('task Build(release: bool) {\n    run { echo hi; };\n};');
   assert.equal(scopeOf(lines, 0, 'task'), 'keyword.declaration.task.spar');
   assert.equal(scopeOf(lines, 0, 'Build'), 'entity.name.namespace.task.spar');
+});
+
+test('parameterized task dependencies keep task metadata and value scopes', async () => {
+  const lines = await tokenize('task StartUp {\n    dependsOn: [Default(name: "prod")];\n    run { echo start; };\n};');
+  assert.equal(scopeOf(lines, 1, 'dependsOn'), 'support.type.property-name.task.spar');
+  assert.notEqual(scopeOf(lines, 1, 'Default'), 'support.type.name.spar');
 });
 
 test('run headers scope the shell and OS words', async () => {
@@ -161,8 +184,8 @@ test('the removed shell task field is no longer scoped as task metadata', async 
 });
 
 test('attributes and schema declarations are highlighted', async () => {
-  const lines = await tokenize('#[emit]\nstruct Server { port: int = 1; };\nschema Server {\n    port: int;\n};');
-  assert.equal(scopeOf(lines, 0, 'emit'), 'entity.other.attribute-name.spar');
+  const lines = await tokenize('#[cfg(os:OsTypes::Linux)]\nstruct Server { port: int = 1; };\nschema Server {\n    port: int;\n};');
+  assert.equal(scopeOf(lines, 0, 'cfg'), 'entity.other.attribute-name.spar');
   assert.equal(scopeOf(lines, 2, 'schema'), 'keyword.declaration.type.spar');
 });
 
@@ -181,7 +204,7 @@ test('shell and __shell are not block keywords in user source', async () => {
 });
 
 test('~ git status is a shell statement with an external command', async () => {
-  const lines = await tokenize('fn f() -> ShellResult<int, str> {\n    ~ git status;\n    return ok(value: 0);\n};');
+  const lines = await tokenize('fn f() -> ShellResult<int, string> {\n    ~ git status;\n    return ok(value: 0);\n};');
   assert.equal(scopeOf(lines, 1, '~'), 'keyword.control.shell.spar');
   assert.equal(scopeOf(lines, 1, 'git'), 'entity.name.function.command.shell.spar');
 });

@@ -91,7 +91,7 @@ test('snippets cover current scripting, imports, startup hook, and shell functio
 
   assert.match(snippets['Startup hook'].body.join('\n'), /fn startup\(\) -> ShellResult/);
   assert.match(snippets['Shell function'].body.join('\n'), /~ /);
-  assert.match(snippets['Selective import'].body.join('\n'), /import \{/);
+  assert.match(snippets['Selective import'].body.join('\n'), /use mod .*::\{/);
   assert.match(snippets['Generic struct'].body.join('\n'), /struct /);
 });
 
