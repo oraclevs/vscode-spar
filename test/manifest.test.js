@@ -14,6 +14,11 @@ test('version and identity', () => {
   assert.equal(manifest.publisher, 'spar-lang');
 });
 
+test('canonical project metadata files use the Spar language', () => {
+  const language = manifest.contributes.languages.find((item) => item.id === 'spar');
+  assert.deepEqual(language.filenames, ['SparManifest.spar', 'SparLock.spar']);
+});
+
 test('declares every server token type the palette colours', () => {
   const declared = new Set(manifest.contributes.semanticTokenTypes.map((type) => type.id));
   for (const id of ['declarationKeyword', 'shellCommand', 'shellBuiltin', 'shellArgument', 'shellFlag',
@@ -58,7 +63,7 @@ test('snippets have unique prefixes and valid bodies', () => {
     assert.ok(!prefixes.has(snippet.prefix), `duplicate prefix ${snippet.prefix}`);
     prefixes.add(snippet.prefix);
   }
-  for (const prefix of ['shell', 'fn-shell', 'import-pkg', 'task']) {
+  for (const prefix of ['sh', 'fn-shell', 'use-pkg', 'task']) {
     assert.ok(prefixes.has(prefix), `missing snippet prefix ${prefix}`);
   }
 });

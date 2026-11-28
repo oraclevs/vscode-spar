@@ -5,8 +5,7 @@ First-party editing support for **Spar**, the typed scripting and configuration 
 ## Highlights
 
 - **A color system with meaning.** Hue says what a token is, and the built-in modifier says where it comes from: declaring words (`var`, `const`, `fn`, `export`) and control flow (`if`, `for`, `return`) differ; built-in types and functions (`int`, `str`, `List`, `int()`) differ from your own; type parameters and enum members have their own colors.
-- **Native `shell { ... }` highlighting.** Commands (resolved ones green, unresolved ones red), builtins, flags, arguments, operators, redirects, environment assignments, `${...}` interpolation and `$(...)` substitution. Ordinary Spar statements inside a shell block (`var`, `if`, `for`, calls) stay Spar.
-- **Embedded Bash** inside `shell bash { ... }` blocks.
+- **Native `~ command;` highlighting.** Commands (resolved ones green, unresolved ones red), builtins, flags, arguments, operators, redirects, environment assignments, `${...}` interpolation and `$(...)` substitution. Ordinary Spar statements next to a `~` statement (`var`, `if`, `for`, calls) stay Spar.
 - **Readable on any theme.** Spar colors are scoped to Spar files and keep their meaning when you change theme. The extension picks a bright palette (7:1 contrast or better) for dark themes and a deep one for light themes, and switches automatically when you change theme. `Spar Dark` and `Spar Light` are also included. Set `spar.colors.mode` to `off` to stop the extension from writing colors, or run **Spar: Reset Colors**.
 - **`spar-ls` integration:** diagnostics, formatting (on save by default), hover, go-to-definition, references, workspace symbols, rename, signature help, and completion for locals, parameters, named arguments and their values, and imports.
 - **Import discovery.** Type `import pkg { ` and press Ctrl+Space to see everything the bundled `std` modules export; accepting one adds the `from "std/..."` clause for you.
@@ -47,34 +46,22 @@ Example:
 ```spar
 import pkg { readText } from "std/fs";
 
-fn show(path: str) -> shell {
-    return shell {
-        echo "${readText(path: path)}";
-    };
+fn show(path: str) -> ShellResult<int, str> {
+    ~ echo "${readText(path: path)}";
+    return ok(value: 0);
 };
 ```
 
-## Native and foreign shell blocks
+## Shell statements
 
 ```spar
-return shell {
-    cargo build --release;
+fn build() -> ShellResult<int, str> {
+    ~ cargo build --release;
+    return ok(value: 0);
 };
 ```
 
-Native shell tokens are refined semantically by `spar-ls`, including resolved/unresolved command state.
-
-For Bash-specific syntax, use a foreign shell block:
-
-```spar
-return shell bash {
-    for file in *.txt; do
-        echo "$file"
-    done
-};
-```
-
-VS Code delegates the contents of that region to its Shell Script grammar.
+`~` followed by whitespace starts a shell statement. Native shell tokens are refined semantically by `spar-ls`, including resolved/unresolved command state.
 
 ## Commands
 
