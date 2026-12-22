@@ -22,10 +22,10 @@
    "include": "#package_metadata"
   },
   {
-   "include": "#foreign_bash_shell_block"
+   "include": "#shell_marker_builtin_statement"
   },
   {
-   "include": "#native_shell_block"
+   "include": "#shell_marker_command_statement"
   },
   {
    "include": "#command_substitution"
@@ -52,10 +52,19 @@
    "include": "#impl_declarations"
   },
   {
+   "include": "#trait_declarations"
+  },
+  {
    "include": "#function_declarations"
   },
   {
+   "include": "#empty_struct_declarations"
+  },
+  {
    "include": "#struct_declarations"
+  },
+  {
+   "include": "#type_alias_declarations"
   },
   {
    "include": "#type_declarations"
@@ -76,10 +85,19 @@
    "include": "#assignment_targets"
   },
   {
+   "include": "#self_type"
+  },
+  {
+   "include": "#enum_variant_references"
+  },
+  {
    "include": "#symbol_references"
   },
   {
    "include": "#contextual_keywords"
+  },
+  {
+   "include": "#checked_cast_operator"
   },
   {
    "include": "#declaration_keywords"
@@ -94,7 +112,13 @@
    "include": "#types"
   },
   {
+   "include": "#constructor_references"
+  },
+  {
    "include": "#generic_method_calls"
+  },
+  {
+   "include": "#generic_function_calls"
   },
   {
    "include": "#function_calls"
@@ -134,14 +158,14 @@
  "repository": {
   "shebang": {
    "name": "comment.line.shebang.spar",
-   "match": "\\A#!.*$"
+   "match": "\\A#!/.*$"
   },
   "file_pragmas": {
    "comment": "File pragmas are only valid as the first item in a Spar file.",
    "patterns": [
     {
      "name": "meta.preprocessor.load-env.spar",
-     "begin": "\\A(@)(LoadEnv)\\b\\s*(\\()",
+     "begin": "\\A(#!\\[)(LoadEnv)(\\()(path)(:)",
      "beginCaptures": {
       "1": {
        "name": "punctuation.definition.directive.spar"
@@ -151,12 +175,21 @@
       },
       "3": {
        "name": "punctuation.definition.arguments.begin.spar"
+      },
+      "4": {
+       "name": "variable.parameter.spar"
+      },
+      "5": {
+       "name": "punctuation.separator.key-value.spar"
       }
      },
-     "end": "(\\))",
+     "end": "(\\))(\\])",
      "endCaptures": {
       "1": {
        "name": "punctuation.definition.arguments.end.spar"
+      },
+      "2": {
+       "name": "punctuation.definition.directive.spar"
       }
      },
      "patterns": [
@@ -166,13 +199,16 @@
      ]
     },
     {
-     "match": "\\A(@)(LoadEnv)\\b",
+     "match": "\\A(#!\\[)(LoadEnv|no_env)(\\])",
      "captures": {
       "1": {
        "name": "punctuation.definition.directive.spar"
       },
       "2": {
        "name": "keyword.other.directive.spar"
+      },
+      "3": {
+       "name": "punctuation.definition.directive.spar"
       }
      }
     }
@@ -296,7 +332,11 @@
   "variable_declarations": {
    "patterns": [
     {
-     "match": "\\b(const)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+     "name": "keyword.declaration.constant.spar",
+     "match": "\\bconst(?=\\s+(?:fn|function)\\b)"
+    },
+    {
+     "match": "\\b(const)\\s+(?!(?:fn|function)\\b)([A-Za-z_][A-Za-z0-9_]*)",
      "captures": {
       "1": {
        "name": "keyword.declaration.constant.spar"
@@ -526,7 +566,7 @@
    ]
   },
   "task_run_spar_block": {
-   "comment": "`run [spar] [os] { ... }`: native Spar shell language, same body grammar as `shell { }`.",
+   "comment": "`run [spar] [os] { ... }`: native Spar shell language, same body grammar as a `ShellResult` function body.",
    "name": "meta.embedded.block.shell.native.spar",
    "begin": "\\b(run)\\b(?:\\s+(spar)\\b)?(?:\\s+(linux|macos|windows)\\b)?\\s*(\\{)",
    "beginCaptures": {
@@ -714,6 +754,17 @@
     }
    }
   },
+  "constructor_references": {
+   "name": "entity.name.type.spar",
+   "match": "\\b[A-Z][A-Za-z0-9_]*(?=\\s*(?:\\(|\\.[A-Za-z_][A-Za-z0-9_]*\\s*\\())"
+  },
+  "empty_struct_declarations": {
+   "match": "\\b(struct)\\s+([A-Za-z_][A-Za-z0-9_]*)(?=\\s*;)",
+   "captures": {
+    "1": { "name": "keyword.declaration.struct.spar" },
+    "2": { "name": "entity.name.type.spar" }
+   }
+  },
   "struct_declarations": {
    "name": "meta.declaration.struct.spar",
    "begin": "\\b(struct)\\s+([a-zA-Z_][a-zA-Z0-9_]*)(?:\\s*(:)\\s*([a-zA-Z_][a-zA-Z0-9_]*))?",
@@ -739,6 +790,19 @@
     {
      "include": "$self"
     }
+   ]
+  },
+  "type_alias_declarations": {
+   "begin": "\\b(typeDef)\\s+([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:<|=))",
+   "beginCaptures": {
+    "1": { "name": "keyword.declaration.type.spar" },
+    "2": { "name": "entity.name.type.spar" }
+   },
+   "end": "(?=;)",
+   "patterns": [
+    { "include": "#const_generic_parameter" },
+    { "include": "#type_expression" },
+    { "include": "#operators" }
    ]
   },
   "type_declarations": {
@@ -776,16 +840,20 @@
     }
    ]
   },
+  "checked_cast_operator": {
+   "name": "keyword.operator.cast.spar",
+   "match": "\\bas\\?"
+  },
   "keywords": {
    "name": "keyword.control.spar",
-   "match": "\\b(var|const|mut|export|import|dynamic|as|private|struct|if|else|for|while|loop|in|break|continue|return|await|try|catch)\\b"
+   "match": "\\b(var|const|mut|export|dynamic|as|private|struct|scope|match|if|else|for|while|loop|in|break|continue|return|await|try|catch)\\b"
   },
   "contextual_keywords": {
-   "comment": "Spar's contextual keywords (type, schema, self, asPartOf, from) are ordinary identifiers everywhere except these specific positions — matched by what follows/precedes, same discipline the parser itself uses.",
+   "comment": "Scope selectors and other contextual words are highlighted at their syntax positions.",
    "patterns": [
     {
-     "comment": "Package import marker in import pkg declarations.",
-     "match": "\\b(import)\\s+(pkg)\\b",
+     "comment": "Canonical package and local-module imports.",
+     "match": "\\b(use)\\s+(pkg|mod)\\b",
      "captures": {
       "1": {
        "name": "keyword.declaration.spar"
@@ -806,35 +874,6 @@
      "match": "\\bschema\\b(?=\\s*\\??\\s*[a-zA-Z_])"
     },
     {
-     "comment": "'import asPartOf \"path\";'",
-     "match": "\\b(import)\\s+(asPartOf)\\b",
-     "captures": {
-      "1": {
-       "name": "keyword.control.spar"
-      },
-      "2": {
-       "name": "keyword.control.import.spar"
-      }
-     }
-    },
-    {
-     "comment": "'import type { A, B } from \"path\";' — the type-selective import form",
-     "match": "\\b(import)\\s+(type)\\b",
-     "captures": {
-      "1": {
-       "name": "keyword.control.spar"
-      },
-      "2": {
-       "name": "keyword.declaration.type.spar"
-      }
-     }
-    },
-    {
-     "comment": "'import { A, B } from \"path\";' / 'import type { A } from \"path\";'",
-     "name": "keyword.control.import.spar",
-     "match": "\\bfrom\\b(?=\\s*\")"
-    },
-    {
      "comment": "'self::field' — self-reference inside a section's own field values",
      "name": "variable.language.self.spar",
      "match": "\\bself\\b(?=\\s*::)"
@@ -843,11 +882,23 @@
   },
   "types": {
    "name": "support.type.builtin.spar",
-   "match": "\\b(int|float|str|bool|List|error|section|void|shell)\\b"
+   "match": "\\b(int|i8|i16|i32|i64|u8|u16|u32|u64|float|f32|f64|string|bool|List|FixedList|Map|Option|Result|Record|Dynamic|error|section|void|ShellResult)\\b"
   },
   "property_access": {
    "name": "variable.other.property.spar",
    "match": "(?<=\\.)[A-Za-z_]\\w*(?!\\s*\\()"
+  },
+  "self_type": {
+   "name": "entity.name.type.spar",
+   "match": "\\bSelf\\b"
+  },
+  "enum_variant_references": {
+   "match": "\\b([A-Z][a-zA-Z0-9_]*)(::)([A-Z][a-zA-Z0-9_]*)\\b",
+   "captures": {
+    "1": { "name": "entity.name.type.enum.spar" },
+    "2": { "name": "keyword.operator.scope.spar" },
+    "3": { "name": "constant.other.enum.spar" }
+   }
   },
   "symbol_references": {
    "patterns": [
@@ -884,11 +935,11 @@
    "patterns": [
     {
      "name": "constant.numeric.float.spar",
-     "match": "\\b[0-9]+\\.[0-9]+\\b"
+     "match": "\\b[0-9](?:_?[0-9])*\\.[0-9](?:_?[0-9])*(?:f32|f64)?\\b"
     },
     {
      "name": "constant.numeric.integer.spar",
-     "match": "\\b[0-9]+\\b"
+     "match": "\\b(?:0[bB][01](?:_?[01])*|0[oO][0-7](?:_?[0-7])*|0[xX][0-9a-fA-F](?:_?[0-9a-fA-F])*|[0-9](?:_?[0-9])*)(?:i8|i16|i32|i64|u8|u16|u32|u64|f32|f64)?\\b"
     }
    ]
   },
@@ -928,6 +979,10 @@
      "match": "&&|\\|\\||!"
     },
     {
+     "name": "keyword.operator.pipe.spar",
+     "match": "\\|(?!\\|)"
+    },
+    {
      "name": "keyword.operator.assignment.spar",
      "match": "(?<![=!<>])=(?!=)"
     },
@@ -940,39 +995,6 @@
   "identifiers": {
    "name": "variable.other.spar",
    "match": "[a-zA-Z_][a-zA-Z0-9_]*"
-  },
-  "foreign_bash_shell_block": {
-   "name": "meta.embedded.block.shell.bash.spar",
-   "contentName": "source.shell",
-   "begin": "\\b(shell)\\s+(bash)\\s*(\\{)",
-   "beginCaptures": {
-    "1": {
-     "name": "keyword.control.shell.spar"
-    },
-    "2": {
-     "name": "constant.language.shell-name.spar"
-    },
-    "3": {
-     "name": "punctuation.section.embedded.begin.spar"
-    }
-   },
-   "end": "\\}",
-   "endCaptures": {
-    "0": {
-     "name": "punctuation.section.embedded.end.spar"
-    }
-   },
-   "patterns": [
-    {
-     "include": "#native_shell_interpolation"
-    },
-    {
-     "include": "#foreign_bash_shell_braces"
-    },
-    {
-     "include": "source.shell"
-    }
-   ]
   },
   "foreign_bash_shell_braces": {
    "contentName": "source.shell",
@@ -987,29 +1009,6 @@
     },
     {
      "include": "source.shell"
-    }
-   ]
-  },
-  "native_shell_block": {
-   "name": "meta.embedded.block.shell.native.spar",
-   "begin": "\\b(shell)\\s*(\\{)",
-   "beginCaptures": {
-    "1": {
-     "name": "keyword.control.shell.spar"
-    },
-    "2": {
-     "name": "punctuation.section.embedded.begin.spar"
-    }
-   },
-   "end": "\\}",
-   "endCaptures": {
-    "0": {
-     "name": "punctuation.section.embedded.end.spar"
-    }
-   },
-   "patterns": [
-    {
-     "include": "#native_shell_body"
     }
    ]
   },
@@ -1107,6 +1106,12 @@
     },
     {
      "include": "#native_shell_braces"
+    },
+    {
+     "include": "#shell_marker_builtin_statement"
+    },
+    {
+     "include": "#shell_marker_command_statement"
     },
     {
      "include": "#native_shell_builtin_statement"
@@ -1334,8 +1339,15 @@
   "type_expression": {
    "patterns": [
     {
+     "include": "#numbers"
+    },
+    {
+     "name": "keyword.operator.pipe.spar",
+     "match": "\\|(?!\\|)"
+    },
+    {
      "name": "support.type.builtin.spar",
-     "match": "\\b(?:int|float|str|bool|void|shell|error|section|List|Map|Promise|Bytes)\\b(?!\\s*<)"
+     "match": "\\b(?:int|i8|i16|i32|i64|u8|u16|u32|u64|float|f32|f64|string|bool|void|ShellResult|error|section|List|FixedList|Map|Option|Result|Record|Dynamic|Promise|Bytes)\\b(?!\\s*<)"
     },
     {
      "begin": "\\b([A-Za-z_]\\w*)\\s*(<)",
@@ -1344,7 +1356,7 @@
        "patterns": [
         {
          "name": "support.type.builtin.spar",
-         "match": "\\b(?:List|Map|Promise)\\b"
+         "match": "\\b(?:List|FixedList|Map|Option|Result|Record|Dynamic|Promise)\\b"
         },
         {
          "name": "entity.name.type.spar",
@@ -1387,13 +1399,14 @@
    ]
   },
   "type_annotation": {
-   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|float|str|bool|void|shell|error|section|List|Map|Promise|Bytes)\\b|[A-Z]\\w*\\b(?!\\s*::)))",
+   "begin": "(:|->)\\s*(?=(?:\\[\\s*)?(?:(?:int|i8|i16|i32|i64|u8|u16|u32|u64|float|f32|f64|string|bool|void|ShellResult|error|section|List|FixedList|Map|Option|Result|Record|Dynamic|Promise|Bytes)\\b|[A-Z]\\w*\\b)(?!\\s*(?:::|[.(])))",
    "beginCaptures": {
     "1": {
      "name": "punctuation.separator.type-annotation.spar"
     }
    },
-   "end": "(?=[=;,){}\\]]|\\(|\\||$)",
+   "comment": "A bar followed by a type continues a union; a closure's closing bar ends the annotation. A bare capitalized closure body is lexically ambiguous until semantic tokens arrive.",
+   "end": "(?=[=;,){}\\]]|\\(|\\|(?!\\s*(?:[A-Z]\\w*|int|i8|i16|i32|i64|u8|u16|u32|u64|float|f32|f64|string|bool|void|error|section)\\b(?!\\s*\\())|$)",
    "patterns": [
     {
      "include": "#type_expression"
@@ -1401,11 +1414,20 @@
    ]
   },
   "builtin_function_calls": {
-   "match": "\\b(int|float|str|bool|len|env|print|println|assert)(?=\\s*\\()",
+   "match": "\\b(int|i8|i16|i32|i64|u8|u16|u32|u64|float|f32|f64|string|bool|len|env|print|println|assert)(?=\\s*\\()",
    "captures": {
     "1": {
      "name": "support.function.builtin.spar"
     }
+   }
+  },
+  "const_generic_parameter": {
+   "match": "\\b(const)\\s+([A-Za-z_]\\w*)\\s*(:)\\s*(int)\\b",
+   "captures": {
+    "1": { "name": "keyword.declaration.constant.spar" },
+    "2": { "name": "variable.parameter.spar" },
+    "3": { "name": "punctuation.separator.type-annotation.spar" },
+    "4": { "name": "support.type.builtin.spar" }
    }
   },
   "generic_parameter_lists": {
@@ -1424,6 +1446,9 @@
       },
       "4": {
        "patterns": [
+        {
+         "include": "#const_generic_parameter"
+        },
         {
          "name": "entity.name.type.parameter.spar",
          "match": "[A-Za-z_]\\w*"
@@ -1454,6 +1479,9 @@
       "4": {
        "patterns": [
         {
+         "include": "#const_generic_parameter"
+        },
+        {
          "name": "entity.name.type.parameter.spar",
          "match": "[A-Za-z_]\\w*"
         },
@@ -1483,6 +1511,9 @@
       "4": {
        "patterns": [
         {
+         "include": "#const_generic_parameter"
+        },
+        {
          "name": "entity.name.type.parameter.spar",
          "match": "[A-Za-z_]\\w*"
         },
@@ -1501,15 +1532,18 @@
   },
   "declaration_keywords": {
    "name": "keyword.declaration.spar",
-   "match": "\\b(export|import|dynamic|as|private|struct|impl|async|mut)\\b"
+   "match": "\\b(export|use|dynamic|as|private|struct|trait|impl|async|mut)\\b"
   },
   "attributes": {
-   "comment": "'#[name]' attributes on top-level structs and vars",
+   "comment": "Item attributes, including derives, typed metadata, decorators, and cfg.",
    "name": "meta.attribute.spar",
-   "begin": "#\\[",
+   "begin": "(#\\[)([A-Za-z_][A-Za-z0-9_]*)",
    "beginCaptures": {
-    "0": {
+    "1": {
      "name": "punctuation.definition.attribute.begin.spar"
+    },
+    "2": {
+     "name": "entity.other.attribute-name.spar"
     }
    },
    "end": "\\]",
@@ -1520,9 +1554,35 @@
    },
    "patterns": [
     {
-     "name": "entity.other.attribute-name.spar",
-     "match": "[A-Za-z_][A-Za-z0-9_]*"
+     "include": "#strings"
+    },
+    {
+     "include": "#numbers"
+    },
+    {
+     "include": "#symbol_references"
+    },
+    {
+     "include": "#types"
+    },
+    {
+     "include": "#identifiers"
     }
+   ]
+  },
+  "generic_function_calls": {
+   "begin": "\\b([a-z_][A-Za-z0-9_]*)\\s*(<)(?=[^>]*>\\s*\\()",
+   "beginCaptures": {
+    "1": { "name": "entity.name.function.spar" },
+    "2": { "name": "punctuation.definition.typeparameters.begin.spar" }
+   },
+   "end": ">(?=\\s*\\()",
+   "endCaptures": {
+    "0": { "name": "punctuation.definition.typeparameters.end.spar" }
+   },
+   "patterns": [
+    { "include": "#type_expression" },
+    { "name": "punctuation.separator.spar", "match": "," }
    ]
   },
   "generic_method_calls": {
@@ -1552,7 +1612,24 @@
    ]
   },
   "impl_declarations": {
-   "match": "\\b(impl)\\s+([A-Z][A-Za-z0-9_]*)\\b(?=\\s*\\{)",
+   "match": "\\b(impl)\\s+(?:([A-Z][A-Za-z0-9_]*)\\s+(for)\\s+)?([A-Z][A-Za-z0-9_]*)\\b(?=\\s*\\{)",
+   "captures": {
+    "1": {
+     "name": "keyword.declaration.spar"
+    },
+    "2": {
+     "name": "entity.name.type.spar"
+    },
+    "3": {
+     "name": "keyword.control.spar"
+    },
+    "4": {
+     "name": "entity.name.type.spar"
+    }
+   }
+  },
+  "trait_declarations": {
+   "match": "\\b(trait)\\s+([A-Z][A-Za-z0-9_]*)\\b(?=\\s*\\{)",
    "captures": {
     "1": {
      "name": "keyword.declaration.spar"
@@ -1561,6 +1638,86 @@
      "name": "entity.name.type.spar"
     }
    }
+  },
+  "shell_marker_builtin_statement": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*(~)(?=\\s)\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)\\b(cd|pwd|dirs|pushd|popd|alias|unalias|export|unset|source|reload|exit|logout|exec|history|jobs|fg|bg|wait|disown|kill|which|type|command|builtin|hash|echo|printf|read|umask|ulimit|help|deactivate|path)\\b",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.shell.spar"
+    },
+    "2": {
+     "patterns": [
+      {
+       "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+       "captures": {
+        "1": {
+         "name": "variable.other.environment.shell.spar"
+        },
+        "2": {
+         "name": "keyword.operator.assignment.shell.spar"
+        },
+        "3": {
+         "name": "string.unquoted.argument.shell.spar"
+        }
+       }
+      }
+     ]
+    },
+    "3": {
+     "name": "support.function.builtin.shell.spar"
+    }
+   },
+   "end": ";|(?<!\\\\)(?=\\n)|(?=\\}|\\))",
+   "endCaptures": {
+    "0": {
+     "name": "keyword.operator.shell.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_statement_body"
+    }
+   ]
+  },
+  "shell_marker_command_statement": {
+   "begin": "(?:^|(?<=[;{}(]))\\s*(~)(?=\\s)\\s*((?:[A-Za-z_]\\w*=\\S*\\s+)*)([A-Za-z_./~][\\w./~:+-]*)",
+   "beginCaptures": {
+    "1": {
+     "name": "keyword.control.shell.spar"
+    },
+    "2": {
+     "patterns": [
+      {
+       "match": "([A-Za-z_]\\w*)(=)(\\S*)",
+       "captures": {
+        "1": {
+         "name": "variable.other.environment.shell.spar"
+        },
+        "2": {
+         "name": "keyword.operator.assignment.shell.spar"
+        },
+        "3": {
+         "name": "string.unquoted.argument.shell.spar"
+        }
+       }
+      }
+     ]
+    },
+    "3": {
+     "name": "entity.name.function.command.shell.spar"
+    }
+   },
+   "end": ";|(?<!\\\\)(?=\\n)|(?=\\}|\\))",
+   "endCaptures": {
+    "0": {
+     "name": "keyword.operator.shell.spar"
+    }
+   },
+   "patterns": [
+    {
+     "include": "#native_shell_statement_body"
+    }
+   ]
   }
  }
 }

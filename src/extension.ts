@@ -84,8 +84,8 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     languageServerStatus.command = 'spar.showLanguageServerVersion';
     languageServerStatus.show();
     context.subscriptions.push(languageServerStatus);
-    await startLanguageServer(context);
     registerColorSync(context);
+    await startLanguageServer(context);
 }
 
 function getOrCreateLanguageServerOutputChannel(): vscode.LogOutputChannel {
@@ -99,6 +99,24 @@ function resolveSparServerPath(): string {
     const config = vscode.workspace.getConfiguration('spar');
     const configuredPath = config.get<string>('serverPath') || 'spar-ls';
     return resolveBinary(configuredPath, 'spar-ls');
+}
+
+function stdlibEnvironment(): NodeJS.ProcessEnv | undefined {
+    const root = vscode.workspace.getConfiguration('spar').get<string>('stdlibRoot')?.trim();
+    return root ? { ...process.env, SPAR_STDLIB_ROOT: root } : undefined;
+}
+
+function execSpar(
+    binary: string,
+    args: string[],
+    callback: (error: cp.ExecFileException | null, stdout: string, stderr: string) => void,
+): void {
+    const env = stdlibEnvironment();
+    if (env) {
+        cp.execFile(binary, args, { env }, callback);
+    } else {
+        cp.execFile(binary, args, callback);
+    }
 }
 
 function probeLanguageServerVersion(serverPath: string): Promise<string | undefined> {
@@ -138,8 +156,8 @@ async function startLanguageServer(context: vscode.ExtensionContext): Promise<vo
 
     // TransportKind.stdio makes the client append `--stdio` itself.
     const serverOptions: ServerOptions = {
-        run:   { command: serverPath, transport: TransportKind.stdio },
-        debug: { command: serverPath, transport: TransportKind.stdio },
+        run:   { command: serverPath, transport: TransportKind.stdio, options: { env: stdlibEnvironment() } },
+        debug: { command: serverPath, transport: TransportKind.stdio, options: { env: stdlibEnvironment() } },
     };
 
     const clientOptions: LanguageClientOptions = {
@@ -244,7 +262,7 @@ async function showServerStartError(serverPath: string, err: unknown): Promise<v
     }
 }
 
-function registerCommands(context: vscode.ExtensionContext): void {
+export function registerCommands(context: vscode.ExtensionContext): void {
     context.subscriptions.push(
         vscode.commands.registerCommand('spar.restartLanguageServer', async () => {
             await restartLanguageServer(context);
@@ -254,10 +272,22 @@ function registerCommands(context: vscode.ExtensionContext): void {
     );
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('spar.checkFile', () => {
+        vscode.commands.registerCommand('spar.formatDocument', async () => {
+            if (vscode.window.activeTextEditor?.document.languageId !== 'spar') {
+                vscode.window.showErrorMessage('Open a .spar file first.');
+                return;
+            }
+            await vscode.commands.executeCommand('editor.action.formatDocument');
+        }),
+        vscode.commands.registerCommand('spar.checkFile', async () => {
             const editor = vscode.window.activeTextEditor;
             if (!editor || editor.document.languageId !== 'spar') {
                 vscode.window.showErrorMessage('Open a .spar file first.');
+                return;
+            }
+            if (editor.document.uri.scheme !== 'file' ||
+                (editor.document.isDirty && !await editor.document.save())) {
+                vscode.window.showErrorMessage('Save the .spar file before checking it.');
                 return;
             }
 
@@ -267,7 +297,7 @@ function registerCommands(context: vscode.ExtensionContext): void {
             channel.appendLine(`\n── spar check: ${path.basename(filePath)} ──`);
 
             const sparPath = resolveSparCliPath();
-            cp.execFile(sparPath, ['check', filePath], (err, stdout, stderr) => {
+            execSpar(sparPath, ['check', filePath], (err, stdout, stderr) => {
                 if (err && (err as NodeJS.ErrnoException).code === 'ENOENT') {
                     channel.appendLine(
                         `Couldn't run '${sparPath}': not found. Set 'spar.binaryPath' in settings, ` +
@@ -287,51 +317,45 @@ function registerCommands(context: vscode.ExtensionContext): void {
     );
 
     context.subscriptions.push(
-        vscode.commands.registerCommand('spar.emitJson', () => {
-            const editor = vscode.window.activeTextEditor;
-            if (!editor || editor.document.languageId !== 'spar') {
-                vscode.window.showErrorMessage('Open a .spar file first.');
-                return;
-            }
-
-            const filePath = editor.document.uri.fsPath;
-            const sparPath = resolveSparCliPath();
-
-            cp.execFile(sparPath, ['emit', filePath], async (err, stdout, stderr) => {
-                if (err) {
-                    const notFound = (err as NodeJS.ErrnoException).code === 'ENOENT';
-                    vscode.window.showErrorMessage(
-                        notFound
-                            ? `Couldn't run '${sparPath}': not found. Set 'spar.binaryPath' in settings, ` +
-                              `or make sure 'spar' is on PATH.`
-                            : `spar emit failed: ${stderr || err.message}`
-                    );
+        vscode.commands.registerCommand('spar.execFile', async (target?: vscode.Uri | string) => {
+            let document: vscode.TextDocument | undefined;
+            if (target) {
+                let uri: vscode.Uri;
+                try {
+                    uri = typeof target === 'string' ? vscode.Uri.parse(target) : target;
+                } catch {
+                    vscode.window.showErrorMessage('Invalid Spar file URI.');
                     return;
                 }
-                const doc = await vscode.workspace.openTextDocument({
-                    language: 'json',
-                    content:  stdout,
-                });
-                await vscode.window.showTextDocument(doc, { preview: true });
-            });
-        })
-    );
-
-    context.subscriptions.push(
-        vscode.commands.registerCommand('spar.execFile', () => {
-            const editor = vscode.window.activeTextEditor;
-            if (!editor || editor.document.languageId !== 'spar') {
+                if (uri.scheme !== 'file') {
+                    vscode.window.showErrorMessage('Save the .spar file before running it.');
+                    return;
+                }
+                try {
+                    document = await vscode.workspace.openTextDocument(uri);
+                } catch (error) {
+                    vscode.window.showErrorMessage(`Couldn't open the Spar file: ${String(error)}`);
+                    return;
+                }
+            } else {
+                document = vscode.window.activeTextEditor?.document;
+            }
+            if (!document || document.languageId !== 'spar' || document.uri.scheme !== 'file') {
                 vscode.window.showErrorMessage('Open a .spar file first.');
                 return;
             }
+            if (document.isDirty && !await document.save()) {
+                vscode.window.showErrorMessage('Save the .spar file before running it.');
+                return;
+            }
 
-            const filePath = editor.document.uri.fsPath;
+            const filePath = document.uri.fsPath;
             const channel = getOrCreateOutputChannel();
             channel.show(true);
             channel.appendLine(`\n── spar exec: ${path.basename(filePath)} ──`);
 
             const sparPath = resolveSparCliPath();
-            cp.execFile(sparPath, ['exec', filePath], (err, stdout, stderr) => {
+            execSpar(sparPath, ['exec', filePath], (err, stdout, stderr) => {
                 if (stdout) channel.appendLine(stdout.trimEnd());
                 if (stderr) channel.appendLine(stderr.trimEnd());
                 if (err) {

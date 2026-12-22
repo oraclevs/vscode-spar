@@ -1,10 +1,10 @@
-export const REQUIRED_SERVER = { version: '0.6.4', build: 'intelligence-core-v2' } as const;
+export const REQUIRED_SERVER = { version: '0.6.4', build: 'intelligence-core-v6' } as const;
 
 export interface ServerVersion {
     major: number;
     minor: number;
     patch: number;
-    /** e.g. "intelligence-core-v2"; undefined when the server prints no build tag. */
+    /** e.g. "intelligence-core-v6"; undefined when the server prints no build tag. */
     build?: string;
 }
 
@@ -13,9 +13,9 @@ export interface Compatibility {
     reason?: string;
 }
 
-/** Parses the output of `spar-ls --version`, e.g. "spar-ls 0.5.0 (intelligence-core-v2)". */
+/** Parses the output of `spar-ls --version`, e.g. "spar-ls 0.6.4 (intelligence-core-v6)". */
 export function parseServerVersion(text: string): ServerVersion | undefined {
-    const match = /spar-ls\s+(\d+)\.(\d+)\.(\d+)(?:\s*\(([^)]+)\))?/.exec(text);
+    const match = /spar-ls\s+(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?(?:\s*\(([^)]+)\))?/.exec(text);
     if (!match) {
         return undefined;
     }

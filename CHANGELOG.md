@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.6.14
+
+- Add a Spar-specific Format Document command and Shift+Alt+F shortcut. Keep format on save enabled for Spar files.
+
+## 0.6.13
+
+- Package the client with its `intelligence-core-v6` server check. Typed Sparsh config package completion, hover, definitions, and diagnostics passed an LSP protocol check.
+
+## 0.6.11
+
+- Add a typed parsing snippet. The updated language server completes `parse<T>()` and shows its `Result<T, ParseError>` signature and error behavior.
+- Show documentation alongside collection method suggestions, including `len` and `sorted`.
+
+## 0.6.10
+
+- Require the language server fix for inferred struct locals and constructor member suggestions in incomplete statements.
+
+## 0.6.9
+
+- Require the updated language server for member, trait, type, and attribute suggestions while source is incomplete.
+- Run lenses follow `#[cfg]` so they appear only for an active `main` function.
+
+## 0.6.8
+
+- Require the repaired `intelligence-core-v4` language server for imported method completion, navigation, and current diagnostics.
+
+## 0.6.7
+
+- Highlight `typeDef`, type unions, `scope`, `match`, `FixedList`, `Record`, `Dynamic`, checked casts, and numeric separators before semantic tokens arrive.
+- Highlight const generic declarations and numeric type arguments, with snippets for const generic functions, structs, and type aliases.
+- Run CodeLens actions now open their target file and save pending edits before execution.
+- Require the `intelligence-core-v3` server build for match-arm navigation, diagnostics, and quick fixes.
+
+## 0.6.6
+
+- Recognize the V1 fixed-width numeric types and literal suffixes in fallback highlighting.
+- Distinguish attribute names from their arguments in `derive`, `attribute`, `decorator`, and `cfg` forms.
+- Add trait, derived struct, and explicit output record snippets. Update examples to use `use` imports and `string`.
+
 ## 0.6.5
 
 - Highlight `const`, `await`, `impl`, package imports and `%` using the current Spar syntax.

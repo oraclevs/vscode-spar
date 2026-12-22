@@ -11,6 +11,16 @@ const grammar = JSON.parse(
 const languageConfiguration = JSON.parse(
   fs.readFileSync(path.join(root, 'language-configuration.json'), 'utf8'),
 );
+const { tokenize, scopeOf } = require('./helpers/tokenize');
+
+test('file environment attributes have directive and typed path scopes', async () => {
+  const noEnv = await tokenize('#![no_env]');
+  assert.equal(scopeOf(noEnv, 0, 'no_env'), 'keyword.other.directive.spar');
+  const loadEnv = await tokenize('#![LoadEnv(path:".env.local")]');
+  assert.equal(scopeOf(loadEnv, 0, 'LoadEnv'), 'keyword.other.directive.spar');
+  assert.equal(scopeOf(loadEnv, 0, 'path'), 'variable.parameter.spar');
+  assert.equal(scopeOf(loadEnv, 0, '.env.local'), 'string.quoted.double.spar');
+});
 
 test('Phase 0 scripting syntax is highlighted', () => {
   const keywords = grammar.repository.keywords.match;
@@ -39,10 +49,14 @@ test('package metadata receives structural scopes', () => {
 
 test('extension exposes execution command and both binary settings', () => {
   const commands = manifest.contributes.commands.map((command) => command.command);
+  const extensionSource = fs.readFileSync(path.join(root, 'src', 'extension.ts'), 'utf8');
   assert.ok(commands.includes('spar.execFile'));
+  assert.ok(!commands.includes('spar.emitJson'));
+  assert.doesNotMatch(extensionSource, /registerCommand\(['"]spar\.emitJson['"]/);
   assert.ok(manifest.contributes.configuration.properties['spar.binaryPath']);
   assert.ok(manifest.contributes.configuration.properties['spar.serverPath']);
-  assert.equal(manifest.version, '0.6.5');
+  assert.ok(manifest.contributes.configuration.properties['spar.stdlibRoot']);
+  assert.equal(manifest.version, '0.6.14');
 });
 
 test('canonical struct, generics, list, and error syntax is highlighted', () => {
@@ -60,7 +74,7 @@ test('canonical struct, generics, list, and error syntax is highlighted', () => 
   }
 
   const types = new RegExp(grammar.repository.types.match);
-  for (const type of ['List', 'error', 'shell']) {
+  for (const type of ['List', 'error', 'ShellResult']) {
     assert.match(type, types);
   }
 });

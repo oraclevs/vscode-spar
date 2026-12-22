@@ -96,6 +96,14 @@
     },
     {
       "scope": [
+        "source.spar constant.other.enum.spar"
+      ],
+      "settings": {
+        "foreground": "#F9A88F"
+      }
+    },
+    {
+      "scope": [
         "source.spar support.function.builtin.spar"
       ],
       "settings": {
