@@ -1,4 +1,5 @@
 .claude/**
+.github/**
 esbuild.js
 .gitignore
 **/*.map
