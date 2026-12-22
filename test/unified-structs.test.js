@@ -18,6 +18,23 @@ test('generic structs and required fields retain type scopes', async () => {
   assert.ok(lines[0].some(token => token.text.includes('Box') && token.scopes.some(scope => scope.startsWith('entity.name.type'))));
 });
 
+test('fieldless structs end at semicolon and Self uses type scope', async () => {
+  const lines = await tokenize([
+    'struct Marker;',
+    'struct Generic<T>;',
+    'fn after() -> void {};',
+    'impl Marker { fn make() -> Self { return Self(); }; };',
+    'impl Marker { fn factory() -> Self { return Self::make(); }; };',
+  ].join('\n'));
+  assert.equal(scopeOf(lines, 0, 'Marker'), 'entity.name.type.spar');
+  assert.equal(scopeOf(lines, 1, 'T'), 'entity.name.type.parameter.spar');
+  assert.ok(!lines[2].some(token => token.scopes.includes('meta.declaration.struct.spar')));
+  assert.deepEqual(lines[3].filter(token => token.text === 'Self').map(token => token.scopes.at(-1)), [
+    'entity.name.type.spar', 'entity.name.type.spar',
+  ]);
+  assert.equal(scopeOf(lines, 4, 'Self'), 'entity.name.type.spar');
+});
+
 test('closure type annotations stop at the bar and strings keep their scope', async () => {
   const lines = await tokenize('values.map(transform: |value: ValidationIssue| "rejected:${value.eventId}=${value.reason}");');
   assert.equal(scopeOf(lines, 0, 'ValidationIssue'), 'entity.name.type.spar');

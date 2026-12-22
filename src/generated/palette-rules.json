@@ -89,6 +89,15 @@
         }
       },
       {
+        "name": "spar:enumMember",
+        "scope": [
+          "source.spar constant.other.enum.spar"
+        ],
+        "settings": {
+          "foreground": "#F9A88F"
+        }
+      },
+      {
         "name": "spar:function.builtin",
         "scope": [
           "source.spar support.function.builtin.spar"
@@ -325,6 +334,15 @@
         "settings": {
           "foreground": "#7A330A",
           "fontStyle": "italic"
+        }
+      },
+      {
+        "name": "spar:enumMember",
+        "scope": [
+          "source.spar constant.other.enum.spar"
+        ],
+        "settings": {
+          "foreground": "#85280C"
         }
       },
       {

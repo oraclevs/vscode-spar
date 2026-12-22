@@ -15,6 +15,13 @@
       "var ${1:values}: List<${2:string}> = [${3}];"
     ]
   },
+  "Parse value": {
+    "prefix": "parse-value",
+    "description": "Parse a string with a typed result and a ParseError",
+    "body": [
+      "var ${1:result}: Result<${2:i32}, ParseError> = ${3:text}.parse<${2:i32}>();"
+    ]
+  },
   "While loop": {
     "prefix": "while",
     "description": "Repeat while a condition holds",
@@ -61,6 +68,15 @@
     "body": [
       "fn ${1:name}(${2}) -> ${3:void} {",
       "    ${4}",
+      "};"
+    ]
+  },
+  "Const function": {
+    "prefix": "const-fn",
+    "description": "Declare a function available in constant expressions",
+    "body": [
+      "const fn ${1:name}(${2}) -> ${3:int} {",
+      "    return ${4:0};",
       "};"
     ]
   },
@@ -142,6 +158,31 @@
       "};"
     ]
   },
+  "Const generic function": {
+    "prefix": "fn-const",
+    "description": "Declare a function with a compile-time length parameter",
+    "body": [
+      "fn ${1:count}<const ${2:N}: int>(values: FixedList<${3:int}, ${2:N}>) -> int {",
+      "    return values.length();",
+      "};"
+    ]
+  },
+  "Const generic struct": {
+    "prefix": "struct-const",
+    "description": "Declare a struct with a compile-time length parameter",
+    "body": [
+      "struct ${1:Bucket}<const ${2:N}: int> {",
+      "    values: FixedList<${3:int}, ${2:N}>;",
+      "};"
+    ]
+  },
+  "Const generic type alias": {
+    "prefix": "typedef-const",
+    "description": "Alias a fixed-length list with a compile-time length parameter",
+    "body": [
+      "typeDef ${1:Row}<const ${2:N}: int> = FixedList<${3:int}, ${2:N}>;"
+    ]
+  },
   "Struct value": {
     "prefix": "struct-value",
     "description": "Construct a typed value with named arguments",
@@ -205,6 +246,34 @@
     "description": "Import selected type exports from a Spar module",
     "body": [
       "use mod ${2:types}::${1:Type};"
+    ]
+  },
+  "Trait": {
+    "prefix": "trait",
+    "description": "Declare a trait method",
+    "body": [
+      "trait ${1:Name} {",
+      "    fn ${2:method}(self) -> ${3:string};",
+      "};"
+    ]
+  },
+  "Derived struct": {
+    "prefix": "struct-derive",
+    "description": "Declare a struct with a built-in derive",
+    "body": [
+      "#[derive(${1:Clone})]",
+      "struct ${2:Name} {",
+      "    ${3:field}: ${4:string};",
+      "};"
+    ]
+  },
+  "Explicit output record": {
+    "prefix": "spar-output",
+    "description": "Select values for JSON output",
+    "body": [
+      "var sparOutput: Record = {",
+      "    ${1:key}: ${2:value};",
+      "};"
     ]
   }
 }

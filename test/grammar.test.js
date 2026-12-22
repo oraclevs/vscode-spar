@@ -88,7 +88,41 @@ test('built-in and user types get different scopes, including generic arguments'
   assert.equal(scopeOf(lines, 2, 'Map'), 'support.type.builtin.spar');
   assert.equal(scopeOf(lines, 2, 'Pair'), 'entity.name.type.spar');
   assert.equal(scopeOf(lines, 2, 'gv'), 'variable.other.spar');
-  assert.equal(scopeOf(lines, 2, 'Devices'), 'entity.name.namespace.spar');
+  assert.equal(scopeOf(lines, 2, 'Devices'), 'entity.name.type.enum.spar');
+  assert.equal(scopeOf(lines, 2, 'Android'), 'constant.other.enum.spar');
+});
+
+test('enum variants are colored before semantic tokens arrive', async () => {
+  const lines = await tokenize('pastePolicy: PastePolicy::NeverConfirm,\nuse mod theme::mineTheme;');
+  assert.equal(scopeOf(lines, 0, 'PastePolicy'), 'entity.name.type.enum.spar');
+  assert.equal(scopeOf(lines, 0, 'NeverConfirm'), 'constant.other.enum.spar');
+  assert.equal(scopeOf(lines, 1, 'theme'), 'entity.name.namespace.spar');
+});
+
+test('constructor calls and static factories stay highlighted in named argument values', async () => {
+  const lines = await tokenize('return Theme().withAccent(\n    accent: Color.fromHex(value: "#8ab4f8").unwrap(),\n);');
+  assert.equal(scopeOf(lines, 0, 'Theme'), 'entity.name.type.spar');
+  assert.equal(scopeOf(lines, 1, 'Color'), 'entity.name.type.spar');
+  assert.equal(scopeOf(lines, 1, 'fromHex'), 'entity.name.function.spar');
+  assert.equal(scopeOf(lines, 1, 'unwrap'), 'entity.name.function.spar');
+});
+
+test('type unions retain type scopes after each bar', async () => {
+  const lines = await tokenize([
+    'typeDef Id = User | Admin;',
+    'var who: User | Admin = current();',
+    'var maybe: User | string = current();',
+    'values.map(transform: |value: User| User(name: value.name));',
+  ].join('\n'));
+  for (const line of [0, 1]) {
+    assert.equal(scopeOf(lines, line, 'User'), 'entity.name.type.spar');
+    assert.equal(scopeOf(lines, line, 'Admin'), 'entity.name.type.spar');
+    assert.equal(scopeOf(lines, line, '|'), 'keyword.operator.pipe.spar');
+  }
+  assert.equal(scopeOf(lines, 2, 'string'), 'support.type.builtin.spar');
+  assert.deepEqual(lines[3].filter(token => token.text === 'User').map(token => token.scopes.at(-1)), [
+    'entity.name.type.spar', 'entity.name.type.spar',
+  ]);
 });
 
 test('canonical imports and numeric aliases are highlighted without legacy type aliases', async () => {
@@ -99,6 +133,25 @@ test('canonical imports and numeric aliases are highlighted without legacy type 
   assert.equal(scopeOf(lines, 3, 'f64'), 'support.type.builtin.spar');
   assert.notEqual(scopeOf(lines, 4, 'str'), 'support.type.builtin.spar');
   assert.notEqual(scopeOf(lines, 5, 'import'), 'keyword.declaration.spar');
+});
+
+test('V1 numeric widths, suffixes, and conversions are scoped as single tokens', async () => {
+  const lines = await tokenize('var small: i8 = 12i8;\nvar count: u32 = 255u32;\nvar ratio: f32 = 0.25f32;\nvar wide: u64 = u64(value: 12u64);');
+  for (const [line, type, literal] of [[0, 'i8', '12i8'], [1, 'u32', '255u32'], [2, 'f32', '0.25f32'], [3, 'u64', '12u64']]) {
+    assert.equal(scopeOf(lines, line, type), 'support.type.builtin.spar');
+    assert.match(scopeOf(lines, line, literal), /^constant\.numeric\./);
+  }
+  assert.ok(lines[3].some(token => token.text === 'u64' && token.scopes.includes('support.function.builtin.spar')));
+});
+
+test('V1 attribute names and arguments have distinct scopes', async () => {
+  const lines = await tokenize('#[derive(Clone, Eq)]\n#[attribute(target:AttributeTarget::Function)]\nstruct Route { path: string; };\n#[decorator(trace(maxdepth: 4))]\nfn handler() -> int { return 1; };');
+  assert.equal(scopeOf(lines, 0, 'derive'), 'entity.other.attribute-name.spar');
+  assert.notEqual(scopeOf(lines, 0, 'Clone'), 'entity.other.attribute-name.spar');
+  assert.equal(scopeOf(lines, 1, 'attribute'), 'entity.other.attribute-name.spar');
+  assert.notEqual(scopeOf(lines, 1, 'target'), 'entity.other.attribute-name.spar');
+  assert.equal(scopeOf(lines, 3, 'decorator'), 'entity.other.attribute-name.spar');
+  assert.notEqual(scopeOf(lines, 3, 'trace'), 'entity.other.attribute-name.spar');
 });
 
 test('trait declarations and implementations have declaration scopes', async () => {
@@ -192,7 +245,7 @@ test('attributes and schema declarations are highlighted', async () => {
 test('generic method calls highlight the method and type argument', async () => {
   const lines = await tokenize('response.json<Record>();');
   assert.equal(scopeOf(lines, 0, 'json'), 'entity.name.function.spar');
-  assert.equal(scopeOf(lines, 0, 'Record'), 'entity.name.type.spar');
+  assert.equal(scopeOf(lines, 0, 'Record'), 'support.type.builtin.spar');
 });
 
 test('shell and __shell are not block keywords in user source', async () => {

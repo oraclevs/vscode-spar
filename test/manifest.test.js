@@ -9,7 +9,7 @@ const snippets = JSON.parse(fs.readFileSync(path.join(root, 'snippets', 'spar.js
 const languageConfiguration = JSON.parse(fs.readFileSync(path.join(root, 'language-configuration.json'), 'utf8'));
 
 test('version and identity', () => {
-  assert.equal(manifest.version, '0.6.5');
+  assert.equal(manifest.version, '0.6.14');
   assert.equal(manifest.name, 'vscode-spar');
   assert.equal(manifest.publisher, 'spar-lang');
 });
@@ -42,11 +42,24 @@ test('every palette semantic selector names a declared or standard token type', 
 
 test('Spar language defaults enable the intelligence features the server relies on', () => {
   const defaults = manifest.contributes.configurationDefaults['[spar]'];
+  assert.equal(defaults['editor.formatOnSave'], true);
+  assert.equal(defaults['editor.defaultFormatter'], 'spar-lang.vscode-spar');
   assert.equal(defaults['editor.semanticHighlighting.enabled'], true);
   assert.equal(defaults['editor.wordBasedSuggestions'], 'off');
   assert.equal(defaults['editor.parameterHints.enabled'], true);
   assert.equal(defaults['editor.suggest.snippetsPreventQuickSuggestions'], false);
   assert.equal(defaults['editor.quickSuggestions'].strings, 'on');
+});
+
+test('Spar formatter has a command and an editor-only shortcut', () => {
+  assert.ok(manifest.contributes.commands.some((command) => command.command === 'spar.formatDocument'));
+  const binding = manifest.contributes.keybindings.find((item) => item.command === 'spar.formatDocument');
+  assert.equal(binding.key, 'shift+alt+f');
+  assert.match(binding.when, /editorTextFocus/);
+  assert.match(binding.when, /editorLangId == spar/);
+  const source = fs.readFileSync(path.join(root, 'src', 'extension.ts'), 'utf8');
+  assert.match(source, /registerCommand\('spar\.formatDocument'/);
+  assert.match(source, /executeCommand\('editor\.action\.formatDocument'\)/);
 });
 
 test('the Run command appears as an editor title button for .spar files', () => {

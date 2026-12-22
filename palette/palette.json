@@ -150,7 +150,9 @@
       "semantic": [
         "enumMember"
       ],
-      "scopes": []
+      "scopes": [
+        "constant.other.enum.spar"
+      ]
     },
     "function.builtin": {
       "semantic": [

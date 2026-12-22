@@ -49,10 +49,14 @@ test('package metadata receives structural scopes', () => {
 
 test('extension exposes execution command and both binary settings', () => {
   const commands = manifest.contributes.commands.map((command) => command.command);
+  const extensionSource = fs.readFileSync(path.join(root, 'src', 'extension.ts'), 'utf8');
   assert.ok(commands.includes('spar.execFile'));
+  assert.ok(!commands.includes('spar.emitJson'));
+  assert.doesNotMatch(extensionSource, /registerCommand\(['"]spar\.emitJson['"]/);
   assert.ok(manifest.contributes.configuration.properties['spar.binaryPath']);
   assert.ok(manifest.contributes.configuration.properties['spar.serverPath']);
-  assert.equal(manifest.version, '0.6.5');
+  assert.ok(manifest.contributes.configuration.properties['spar.stdlibRoot']);
+  assert.equal(manifest.version, '0.6.14');
 });
 
 test('canonical struct, generics, list, and error syntax is highlighted', () => {

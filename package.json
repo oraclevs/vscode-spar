@@ -2,7 +2,7 @@
   "name": "vscode-spar",
   "displayName": "Spar — Typed Scripting Language",
   "description": "Language support for Spar scripting, configuration, tasks, and packages",
-  "version": "0.6.5",
+  "version": "0.6.14",
   "publisher": "spar-lang",
   "license": "MIT",
   "repository": {
@@ -85,8 +85,8 @@
         "title": "Spar: Check File"
       },
       {
-        "command": "spar.emitJson",
-        "title": "Spar: Emit JSON"
+        "command": "spar.formatDocument",
+        "title": "Spar: Format Document"
       },
       {
         "command": "spar.execFile",
@@ -114,6 +114,13 @@
         "title": "Spar: Reset Colors"
       }
     ],
+    "keybindings": [
+      {
+        "command": "spar.formatDocument",
+        "key": "shift+alt+f",
+        "when": "editorTextFocus && editorLangId == spar"
+      }
+    ],
     "configuration": {
       "title": "Spar",
       "properties": {
@@ -126,6 +133,11 @@
           "type": "string",
           "default": "spar-ls",
           "description": "Absolute path to the spar-ls binary, or 'spar-ls' to use PATH."
+        },
+        "spar.stdlibRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to a Spar Standard Library 2.0 development package. Used by the compiler and language server. Leave empty for the bundled standard library."
         },
         "spar.trace.server": {
           "type": "string",
@@ -162,7 +174,7 @@
       {
         "id": "task",
         "superType": "function",
-        "description": "A task [Name] declaration or a dependsOn reference to one."
+        "description": "A task Name declaration or a dependsOn reference to one."
       },
       {
         "id": "taskField",
@@ -217,7 +229,7 @@
       {
         "id": "declarationKeyword",
         "superType": "keyword",
-        "description": "A declaring word: var, function, export, import, struct, type, task."
+        "description": "A declaring word: var, fn, export, use, struct, type, task."
       }
     ],
     "semanticTokenScopes": [
@@ -415,6 +427,15 @@
             "settings": {
               "foreground": "#C75716",
               "fontStyle": "italic"
+            }
+          },
+          {
+            "name": "enumMember",
+            "scope": [
+              "source.spar constant.other.enum.spar"
+            ],
+            "settings": {
+              "foreground": "#D7471B"
             }
           },
           {
