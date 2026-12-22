@@ -1,6 +1,6 @@
 # Spar for Visual Studio Code
 
-First-party editing support for **Spar**, the typed scripting and configuration language used by Sparsh.
+First-party editing support for **Spar**, a statically typed programming language with packages, tasks, and native configuration output. Sparsh is one application built on it.
 
 ## Highlights
 
